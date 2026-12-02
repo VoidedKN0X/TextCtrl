@@ -712,4 +712,7 @@
     <string name="settings_file_confirm">Importer</string>
     <string name="settings_file_imported">Paramètres importés.</string>
     <string name="settings_file_imported_partly">Paramètres importés, mais la signature et les modèles n\'ont pas pu être enregistrés.</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

@@ -713,4 +713,7 @@
     <string name="settings_file_confirm">Import</string>
     <string name="settings_file_imported">Settings imported.</string>
     <string name="settings_file_imported_partly">Settings imported, but the signature and templates couldn\'t be saved.</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

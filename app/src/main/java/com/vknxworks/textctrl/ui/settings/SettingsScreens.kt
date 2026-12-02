@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.settings
 
+import com.vknxworks.textctrl.ui.theme.PulseAccent
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -303,6 +304,14 @@ private fun SettingsContent() {
                 ) { v -> update { it.copy(swipeLeft = v) } }
             }
 
+            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+                    checked = PulseAccent.enabled,
+                    onChange = { PulseAccent.set(it) },
+                )
+            }
             Group(stringResource(R.string.group_privacy), footer = stringResource(R.string.privacy_footer)) {
                 val lockOn = c.vault.enabled
                 GroupSwitch(
