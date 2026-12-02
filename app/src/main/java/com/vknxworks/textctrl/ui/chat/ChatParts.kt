@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.chat
 
+import com.vknxworks.textctrl.ui.theme.pulseBackground
 import com.vknxworks.textctrl.ui.components.avatarInk
 import android.telephony.SmsMessage
 import androidx.compose.foundation.BorderStroke
@@ -535,7 +536,7 @@ fun PendingBubble(item: Scheduled, now: Long, textStyle: TextStyle, onClick: () 
 @Composable
 fun DraftUnreadableBanner(onRetry: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(CtrlColors.Background).topDivider(0.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().pulseBackground().topDivider(0.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -567,7 +568,7 @@ fun Composer(
 ) {
     val cs = MaterialTheme.colorScheme
     val canSend = enabled && (text.isNotBlank() || attachments.isNotEmpty())
-    Column(Modifier.fillMaxWidth().background(CtrlColors.Background).topDivider(0.dp).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp)) {
+    Column(Modifier.fillMaxWidth().pulseBackground().topDivider(0.dp).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp)) {
         if (attachments.isNotEmpty()) {
             LazyRow(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),

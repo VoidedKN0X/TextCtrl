@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.chats
 
+import com.vknxworks.textctrl.ui.theme.pulseBackground
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -900,6 +901,6 @@ private fun SwipeableChat(
             }
         },
     ) {
-        Box(Modifier.background(CtrlColors.Background)) { content() }
+        Box(Modifier.pulseBackground()) { content() }
     }
 }

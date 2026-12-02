@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.nav
 
+import com.vknxworks.textctrl.ui.theme.pulseBackground
 import com.vknxworks.textctrl.ui.theme.PulseStatusBar
 import com.vknxworks.textctrl.ui.theme.pulseGlow
 import com.vknxworks.textctrl.ui.theme.LocalCtrlColors
@@ -90,7 +91,7 @@ val LocalTwoPane = compositionLocalOf { false }
 @Composable
 fun AppRoot() {
     val c = LocalContext.current.container
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         if (!c.isDefaultSmsApp || !c.setupDone) SetupScreen() else MainScaffold()
     }
 }
@@ -149,7 +150,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
