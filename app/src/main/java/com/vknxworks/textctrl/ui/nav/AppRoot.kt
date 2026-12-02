@@ -1,5 +1,7 @@
 package com.vknxworks.textctrl.ui.nav
 
+import com.vknxworks.textctrl.ui.theme.pulseGlow
+import com.vknxworks.textctrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -140,7 +142,7 @@ private fun MainScaffold() {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
             val twoPane = maxWidth >= 840.dp
             if (maxWidth >= 600.dp) {
                 // Tablets and unfolded foldables: a side rail.

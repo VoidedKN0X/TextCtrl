@@ -101,7 +101,7 @@ fun fileSize(bytes: Long): String = when {
 // ---------- Avatars ----------
 
 private val avatarColors = listOf(
-    Color(0xFFB48CFF), Color(0xFF7FC8F8), Color(0xFF8BD8C6), Color(0xFFF4C76B),
+    Color(0xFF818CF8), Color(0xFF7FC8F8), Color(0xFF8BD8C6), Color(0xFFF4C76B),
     Color(0xFFF2A0A0), Color(0xFFA6D68A), Color(0xFFF2B880), Color(0xFF9FB4F2),
 )
 

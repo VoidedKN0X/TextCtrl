@@ -45,7 +45,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **"Text this number"** from your dialer, contacts and links, **share to TextCtrl** from any app, and **reply with a message** when you decline a call
 - **App lock** with its own PIN and optional fingerprint unlock; drafts stay encrypted while the app is locked (see [App lock](#app-lock))
 - **Hide in screenshots** and **Hide in recent apps**, two separate switches, on their own or with the app lock
-- The **Ctrl / Signal** look shared by every Ctrl app: high-contrast **dark and light** modes that follow your phone's setting, with your own **bubble colour** (also one **per chat**) and **text size**
+- The **Ctrl / Pulse** look shared by every Ctrl app: high-contrast **dark and light** modes that follow your phone's setting, with your own **bubble colour** (also one **per chat**) and **text size**
 - **Tablets and foldables**: chat list and chat side by side
 - **English, Dutch, French and German**, following your phone's language (Android's per-app language setting lists them too)
 
@@ -264,4 +264,4 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 TextCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The Space Grotesk and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-SpaceGrotesk.txt` and `FONT-LICENSE-JetBrainsMono.txt`.
+The Instrument Sans and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-InstrumentSans.txt` and `FONT-LICENSE-JetBrainsMono.txt`.
