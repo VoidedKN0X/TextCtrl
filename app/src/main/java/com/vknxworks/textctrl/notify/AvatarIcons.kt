@@ -79,7 +79,7 @@ object AvatarIcons {
         val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.drawColor(bg)
-        val base = runCatching { ResourcesCompat.getFont(context, R.font.instrument_sans) }.getOrNull() ?: Typeface.DEFAULT
+        val base = Typeface.DEFAULT
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ink
             typeface = Typeface.create(base, 700, false)

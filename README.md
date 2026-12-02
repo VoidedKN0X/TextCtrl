@@ -264,4 +264,4 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 TextCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The Instrument Sans and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-InstrumentSans.txt` and `FONT-LICENSE-JetBrainsMono.txt`.
+The JetBrains Mono font is licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-JetBrainsMono.txt`.
