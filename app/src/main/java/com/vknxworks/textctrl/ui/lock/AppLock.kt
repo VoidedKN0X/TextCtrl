@@ -377,7 +377,7 @@ private fun LockFrame(title: String, message: String, error: String?, actions: @
     ShieldScreen()
     val activity = LocalContext.current.findActivity()
     BackHandler { activity?.moveTaskToBack(true) }
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize().systemBarsPadding().padding(32.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.widthIn(max = 360.dp),
@@ -657,7 +657,7 @@ internal fun PinPadScreen(
     // No floating windows over the PIN pad, and hidden from apps that misuse accessibility.
     ShieldScreen()
     val haptics = LocalHapticFeedback.current
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
             val minHeight = maxHeight
             Column(

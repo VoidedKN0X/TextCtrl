@@ -91,7 +91,7 @@ val LocalTwoPane = compositionLocalOf { false }
 @Composable
 fun AppRoot() {
     val c = LocalContext.current.container
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         if (!c.isDefaultSmsApp || !c.setupDone) SetupScreen() else MainScaffold()
     }
 }
@@ -150,7 +150,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
