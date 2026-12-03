@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.nav
+import com.vknxworks.textctrl.ui.theme.islandSource
 
 import com.vknxworks.textctrl.ui.theme.pulseBackground
 import com.vknxworks.textctrl.ui.theme.PulseStatusBar
@@ -227,7 +228,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = ChatsRoute) {
+    NavHost(navController, startDestination = ChatsRoute, modifier = Modifier.islandSource()) {
         composable<ChatsRoute> { ChatsScreen() }
         composable<ArchivedRoute> { ArchivedScreen() }
         composable<SearchRoute> { SearchScreen() }

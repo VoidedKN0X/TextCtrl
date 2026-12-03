@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.components
+import com.vknxworks.textctrl.ui.theme.glass
 
 import com.vknxworks.textctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -103,7 +104,7 @@ fun Group(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(CtrlCardShape),
+                .glass(),
         ) {
             CompositionLocalProvider(LocalInGroup provides true) { Column(content = content) }
         }
