@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.chat
+import com.vknxworks.textctrl.ui.theme.rememberEgg
 
 import android.content.Intent
 import android.net.Uri
@@ -333,8 +334,12 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
         }
     }
 
+    val partyEgg = rememberEgg()
+
     /** Sends now, after the undo window, or at [at] when scheduled. */
     fun send(at: Long? = null) {
+        // Easter egg: a message that is only party poppers throws confetti.
+        if (text.trim().let { t -> t.isNotEmpty() && t.replace("🎉", "").isBlank() }) partyEgg.fire()
         // Your signature goes under the text here, so it is also there for a scheduled message.
         val body = Snippets.sign(text.trim(), snippets?.signature.orEmpty())
         val files = attachments.toList()
