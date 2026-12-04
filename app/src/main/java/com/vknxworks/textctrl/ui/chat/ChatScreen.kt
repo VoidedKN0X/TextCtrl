@@ -237,15 +237,26 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
     fun known(address: String): Boolean =
         people[address]?.name != null || people.entries.any { it.value.name != null && Contacts.same(it.key, address) }
 
+    // Opening a chat reads it straight away: don't wait for the messages to load or the opening animation to
+    // end (the screen only counts as resumed after that, which left a chat unread until the next message came in).
+    LaunchedEffect(threadId) {
+        c.notifier.cancel(threadId)
+        c.store.markRead(threadId)
+    }
     // While this chat is on screen, new messages in it are read rather than notified.
+    var onScreen by remember(threadId) { mutableStateOf(false) }
     LifecycleResumeEffect(threadId) {
         c.notifier.visibleChat = threadId
         c.notifier.cancel(threadId)
-        onPauseOrDispose { if (c.notifier.visibleChat == threadId) c.notifier.visibleChat = null }
+        onScreen = true
+        onPauseOrDispose {
+            onScreen = false
+            if (c.notifier.visibleChat == threadId) c.notifier.visibleChat = null
+        }
     }
     val unreadHere = messages?.count { it.incoming && !it.read } ?: 0
-    LaunchedEffect(threadId, unreadHere) {
-        if (unreadHere > 0 && c.notifier.visibleChat == threadId) c.store.markRead(threadId)
+    LaunchedEffect(threadId, unreadHere, onScreen) {
+        if (unreadHere > 0 && onScreen) c.store.markRead(threadId)
     }
 
     // ---------------------------------------------------------------- composer state

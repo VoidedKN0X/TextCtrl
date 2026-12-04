@@ -4,6 +4,14 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.1 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+- **Opening a chat marks it as read straight away.** Before, a chat you opened could stay unread (bold in the list, still counted in the unread badge) until another message arrived in it, because TextCtrl waited until the opening animation had finished before it counted the chat as on screen. Now the chat is read the moment you open it, and its notification disappears at the same time.
+- **The chat list updates right after marking chats read.** Marking one chat or all chats as read now refreshes the list and the unread counts immediately, also on phones whose message store doesn't announce these changes.
+
 ## v0.18.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

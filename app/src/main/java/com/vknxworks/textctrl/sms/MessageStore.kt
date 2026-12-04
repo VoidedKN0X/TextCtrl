@@ -450,14 +450,15 @@ class MessageStore(private val context: Context) {
         val read = ContentValues().apply { put("read", 1); put("seen", 1) }
         runCatching { cr.update(SMS_URI, read, "thread_id = ? AND (read = 0 OR seen = 0)", arrayOf(threadId.toString())) }
         runCatching { cr.update(MMS_URI, read, "thread_id = ? AND (read = 0 OR seen = 0)", arrayOf(threadId.toString())) }
-        Unit
+        // Some phones' message stores don't announce this kind of update: refresh the lists ourselves.
+        _changes.value++
     }
 
     suspend fun markAllRead() = withContext(Dispatchers.IO) {
         val read = ContentValues().apply { put("read", 1); put("seen", 1) }
         runCatching { cr.update(SMS_URI, read, "read = 0 OR seen = 0", null) }
         runCatching { cr.update(MMS_URI, read, "read = 0 OR seen = 0", null) }
-        Unit
+        _changes.value++
     }
 
     suspend fun markUnread(threadId: Long) = withContext(Dispatchers.IO) {
