@@ -137,13 +137,11 @@ fun SearchScreen() {
                 Icons.Outlined.Search,
                 stringResource(R.string.search_start),
                 stringResource(R.string.search_start_body),
-                modifier = Modifier.padding(bottom = LocalBottomClearance.current),
             )
             list.isEmpty() -> MessageView(
                 Icons.Outlined.SearchOff,
                 stringResource(R.string.search_none),
                 stringResource(R.string.search_none_body),
-                modifier = Modifier.padding(bottom = LocalBottomClearance.current),
             )
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp + LocalBottomClearance.current)) {
                 itemsIndexed(list, key = { _, row -> row.hit.messageKey }) { index, f ->

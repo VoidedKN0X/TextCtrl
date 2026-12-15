@@ -253,7 +253,6 @@ fun ChatsScreen() {
                                 Filter.UNKNOWN -> R.string.unknown_empty_body
                             },
                         ),
-                        modifier = Modifier.padding(bottom = LocalBottomClearance.current),
                     )
                     else -> ChatList(
                         list,
@@ -322,7 +321,6 @@ fun ArchivedScreen() {
                 Icons.Outlined.Archive,
                 stringResource(R.string.archived_empty),
                 stringResource(R.string.archived_empty_body),
-                modifier = Modifier.padding(bottom = LocalBottomClearance.current),
             )
             else -> ChatList(list, archivedTab = true, state = rememberLazyListState(), selection = selection, openThread = null, onOpen = { nav.chat(it) })
         }

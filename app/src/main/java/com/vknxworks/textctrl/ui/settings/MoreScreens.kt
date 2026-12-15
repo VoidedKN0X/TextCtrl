@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.settings
+import com.vknxworks.textctrl.ui.components.NoAutofill
 
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -520,6 +521,7 @@ private fun PasswordDialog(confirmTwice: Boolean, onDismiss: () -> Unit, onDone:
             ShieldScreen(sensitive = false)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (confirmTwice) Text(stringResource(R.string.backup_password_body), style = MaterialTheme.typography.bodySmall)
+                NoAutofill() // A backup's password isn't a login to save in a password manager.
                 OutlinedTextField(
                     first, { first = it },
                     label = { Text(stringResource(R.string.backup_password)) },
