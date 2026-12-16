@@ -165,7 +165,7 @@ fun SearchScreen() {
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f),
                                 )
-                                Text(shortTime(context, hit.date).uppercase(), style = CtrlType.Status, color = CtrlColors.Inactive, maxLines = 1)
+                                Text(shortTime(context, hit.date).uppercase(), style = CtrlType.Status, color = CtrlColors.Inactive, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Text(
                                 highlight(hit.body, query.trim(), MaterialTheme.colorScheme.primary),

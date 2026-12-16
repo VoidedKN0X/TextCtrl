@@ -532,7 +532,7 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
                             to.size == 1 && people[to[0]]?.name != null -> Contacts.formatNumber(to[0])
                             else -> null
                         }
-                        sub?.let { Text(it, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = 1) }
+                        sub?.let { Text(it, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
                 run {
@@ -967,7 +967,7 @@ private fun SelectionBar(
     CtrlBar {
         CtrlSquareButton(Icons.Outlined.Close, stringResource(R.string.close), onClick = onClose)
         Spacer(Modifier.width(12.dp))
-        Text(pluralStringResource(R.plurals.selected_count, count, count), style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1)
+        Text(pluralStringResource(R.plurals.selected_count, count, count), style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         run {
             if (single && one != null && !one.notDownloaded) IconButton(onClick = onReact) { Icon(Icons.Outlined.AddReaction, stringResource(R.string.react)) }
             if (messages.any { it.body.isNotBlank() }) IconButton(onClick = onCopy) { Icon(Icons.Outlined.ContentCopy, stringResource(R.string.copy_text)) }
