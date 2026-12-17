@@ -58,10 +58,10 @@ So TextCtrl gets your messages instantly without Google, without ntfy or any oth
 ## Screenshots
 
 <p>
-<img src=".github/assets/screenshots/1-chats-light.png" width="200" alt="Chats light">
+<img src=".github/assets/screenshots/1-chats.png" width="200" alt="Chats">
 <img src=".github/assets/screenshots/2-chat.png" width="200" alt="Chat">
-<img src=".github/assets/screenshots/3-search.png" width="200" alt="Search">
-<img src=".github/assets/screenshots/4-archived.png" width="200" alt="Archived">
+<img src=".github/assets/screenshots/3-group-chat.png" width="200" alt="Group chat">
+<img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
 </p>
 
 ## Requirements
