@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/TextCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-chats.png" width="200" alt="Chats">
+<img src=".github/assets/screenshots/2-chat.png" width="200" alt="Chat">
+<img src=".github/assets/screenshots/3-group-chat.png" width="200" alt="Group chat">
+<img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
+</p>
+
 ## Features
 
 - **Texts (SMS) and picture messages (MMS)**, sent and received like in any texting app
@@ -54,15 +63,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 There's no push service involved, and none is needed. Texts don't come over the internet: they arrive over the mobile network, and Android hands every incoming text straight to the phone's SMS app the moment it's received. Picture messages work the same way: the network sends a short notice, Android hands it to the SMS app, and Android's own MMS service fetches the picture over mobile data.
 
 So TextCtrl gets your messages instantly without Google, without ntfy or any other server, and without even having internet access itself. It doesn't run in the background or use battery waiting for messages; Android wakes it when one arrives.
-
-## Screenshots
-
-<p>
-<img src=".github/assets/screenshots/1-chats.png" width="200" alt="Chats">
-<img src=".github/assets/screenshots/2-chat.png" width="200" alt="Chat">
-<img src=".github/assets/screenshots/3-group-chat.png" width="200" alt="Group chat">
-<img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
-</p>
 
 ## Requirements
 
@@ -194,6 +194,10 @@ That's the full list. TextCtrl has **no internet or network permission** (the bu
 - **Links:** **Support TextCtrl**, **Report a bug** and the source and licence rows in About open github.com or gnu.org in your browser when you tap them. TextCtrl itself can't contact them.
 - **Google-free:** no Google Play services, Firebase or other Google code, and nothing is sent to Google.
 - **No automatic backups:** Android doesn't back up TextCtrl's own data or move it to a new phone. Make an encrypted backup yourself under **Backup and restore**.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/TextCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## Build from source
 
