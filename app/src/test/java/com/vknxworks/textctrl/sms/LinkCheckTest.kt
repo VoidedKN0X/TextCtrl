@@ -19,8 +19,8 @@ class LinkCheckTest {
     }
 
     @Test fun numbersLookalikesAndPlainHttp() {
-        assertTrue(LinkCheck.inspect("http://192.168.1.10/login").numeric)
-        assertTrue(LinkCheck.inspect("http://192.168.1.10/login").unencrypted)
+        assertTrue(LinkCheck.inspect("http://192.168.0.10/login").numeric)
+        assertTrue(LinkCheck.inspect("http://192.168.0.10/login").unencrypted)
         assertTrue(LinkCheck.inspect("https://[2001:db8::1]:443/").numeric)
         assertTrue(LinkCheck.inspect("https://xn--pypal-4ve.com/").lookalike)
         assertTrue(LinkCheck.inspect("https://pаypal.com/").lookalike)

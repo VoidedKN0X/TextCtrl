@@ -120,6 +120,8 @@ private fun MainScaffold() {
     val selectedIndex = topDestinations.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
 
     fun selectTab(i: Int) {
+        // The tab you're already on: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(topDestinations[i].route); return }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -150,6 +152,8 @@ private fun MainScaffold() {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
+        // One navigation host for both layouts: turning the phone keeps the page you were on.
+        val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             val twoPane = maxWidth >= 840.dp
             if (maxWidth >= 600.dp) {
@@ -179,11 +183,11 @@ private fun MainScaffold() {
                         Spacer(Modifier.weight(1f))
                     }
                     CompositionLocalProvider(LocalTwoPane provides twoPane) {
-                        Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding().imePadding()) { AppNavHost(navController) }
+                        Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding().imePadding()) { host() }
                     }
                 }
             } else {
-                PhoneLayout(navController, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
+                PhoneLayout(host, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
         }
@@ -196,7 +200,7 @@ private fun MainScaffold() {
  */
 @Composable
 private fun PhoneLayout(
-    navController: NavHostController,
+    host: @Composable () -> Unit,
     showTabs: Boolean,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
@@ -208,7 +212,7 @@ private fun PhoneLayout(
         Box(Modifier.fillMaxSize()) {
             // Pushed screens stop above the navigation bar and the keyboard; the tabs scroll under the bar.
             Box(Modifier.fillMaxSize().then(if (showTabs) Modifier else Modifier.navigationBarsPadding().imePadding())) {
-                AppNavHost(navController)
+                host()
             }
             Column(
                 Modifier

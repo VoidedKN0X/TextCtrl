@@ -143,7 +143,7 @@ fun SearchScreen() {
                 stringResource(R.string.search_none),
                 stringResource(R.string.search_none_body),
             )
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp + LocalBottomClearance.current)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = androidx.compose.foundation.lazy.rememberLazyListState().also { com.vknxworks.textctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.textctrl.ui.nav.SearchRoute, it) }, contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp + LocalBottomClearance.current)) {
                 itemsIndexed(list, key = { _, row -> row.hit.messageKey }) { index, f ->
                     val hit = f.hit
                     Row(

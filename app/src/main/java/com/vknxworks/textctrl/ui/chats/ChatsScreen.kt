@@ -198,6 +198,7 @@ fun ChatsScreen() {
         }?.sortedWith(compareByDescending<ChatItem> { it.conversation.threadId in pinned }.thenByDescending { it.conversation.date })
     }
     val listState = rememberLazyListState()
+    com.vknxworks.textctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.textctrl.ui.nav.ChatsRoute, listState)
     val expandedFab by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     val selection = remember { mutableStateListOf<Long>() }
 
@@ -322,7 +323,7 @@ fun ArchivedScreen() {
                 stringResource(R.string.archived_empty),
                 stringResource(R.string.archived_empty_body),
             )
-            else -> ChatList(list, archivedTab = true, state = rememberLazyListState(), selection = selection, openThread = null, onOpen = { nav.chat(it) })
+            else -> ChatList(list, archivedTab = true, state = rememberLazyListState().also { com.vknxworks.textctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.textctrl.ui.nav.ArchivedRoute, it) }, selection = selection, openThread = null, onOpen = { nav.chat(it) })
         }
     }
 }
@@ -730,27 +731,30 @@ private fun ChatRow(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    item.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (pinned) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Filled.PushPin, stringResource(R.string.pinned), Modifier.size(14.dp), tint = cs.onSurfaceVariant)
+                // The name and its icons take all the room the time leaves: the name is only cut when the row
+                // is really full, and the time always ends at the right edge.
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        item.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (pinned) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Filled.PushPin, stringResource(R.string.pinned), Modifier.size(14.dp), tint = cs.onSurfaceVariant)
+                    }
+                    if (muted) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Outlined.NotificationsOff, stringResource(R.string.muted), Modifier.size(14.dp), tint = cs.onSurfaceVariant)
+                    }
+                    if (scheduled) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Outlined.Schedule, stringResource(R.string.has_scheduled), Modifier.size(14.dp), tint = cs.primary)
+                    }
                 }
-                if (muted) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Outlined.NotificationsOff, stringResource(R.string.muted), Modifier.size(14.dp), tint = cs.onSurfaceVariant)
-                }
-                if (scheduled) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Outlined.Schedule, stringResource(R.string.has_scheduled), Modifier.size(14.dp), tint = cs.primary)
-                }
-                Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     shortTime(context, conv.date).uppercase(),

@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsFileTest {
-    private val snippets = Snippets("Axel", listOf("Onderweg", "Bel je zo terug"))
+    private val snippets = Snippets("Alice", listOf("Onderweg", "Bel je zo terug"))
 
     @Test fun roundTrip() {
         val mine = AppSettings(
@@ -76,11 +76,11 @@ class SettingsFileTest {
         val cleaned = Snippets("  $long ", listOf(" a ", "", "a", long)).cleaned()
         assertEquals(Snippets.MAX_SIGNATURE, cleaned.signature.length)
         assertEquals(listOf("a", "x".repeat(Snippets.MAX_TEMPLATE)), cleaned.templates)
-        assertEquals("Tot straks\nAxel", Snippets.sign("Tot straks ", "Axel"))
-        assertEquals("Tot straks\nAxel", Snippets.sign("Tot straks\nAxel", "Axel"))
-        assertEquals("", Snippets.sign("", "Axel"))
+        assertEquals("Tot straks\nAlice", Snippets.sign("Tot straks ", "Alice"))
+        assertEquals("Tot straks\nAlice", Snippets.sign("Tot straks\nAlice", "Alice"))
+        assertEquals("", Snippets.sign("", "Alice"))
         assertEquals("Hoi", Snippets.sign("Hoi", "  "))
-        assertEquals("Tot straks", Snippets.unsign("Tot straks\nAxel", "Axel"))
-        assertEquals("Axel", Snippets.unsign("Axel", "Axel"))
+        assertEquals("Tot straks", Snippets.unsign("Tot straks\nAlice", "Alice"))
+        assertEquals("Alice", Snippets.unsign("Alice", "Alice"))
     }
 }

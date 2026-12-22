@@ -1,0 +1,15 @@
+# The permissions TextCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.HIDE_OVERLAY_WINDOWS  # no floating windows of other apps over the lock and PIN screens
+android.permission.POST_NOTIFICATIONS  # showing the app's notifications
+android.permission.READ_CONTACTS  # showing names for numbers
+android.permission.READ_PHONE_NUMBERS  # knowing which of your SIM numbers a message belongs to
+android.permission.READ_PHONE_STATE  # reading the mobile network state the app shows
+android.permission.READ_SMS  # showing your messages
+android.permission.RECEIVE_BOOT_COMPLETED  # setting alarms, reminders and checks again after a restart
+android.permission.RECEIVE_MMS  # receiving picture messages
+android.permission.RECEIVE_SMS  # receiving messages
+android.permission.RECEIVE_WAP_PUSH  # receiving picture messages
+android.permission.SEND_SMS  # sending your messages
+android.permission.USE_BIOMETRIC  # fingerprint unlock of the app lock
+android.permission.USE_EXACT_ALARM  # alarms and reminders at the exact time

@@ -4,6 +4,21 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.4 (2026-12-22)
+
+Checked on a spare test phone without a SIM card before this release was published: nothing could really be sent or received there.
+
+### Changed
+- **Tapping the tab you are already on goes back to the top** of Chats, Archived and Search.
+
+### Fixed
+- **Chat list:** the time of the last message is now at the right edge on every row, and a long name uses the whole row before it is shortened. Names used to be cut at half the width with empty space beside them.
+- **Tab bar at large text:** the selected tab shows its name whenever it fits; it could stay hidden after it once didn't fit.
+- **Turning the phone keeps the page you were on** on wide screens.
+
+### Security
+- Releases are now signed with APK Signature Scheme v3 as well as v2, with the same key, so they install over earlier versions as before. Every build also checks the app's permissions against a fixed list, checks its libraries for known vulnerabilities and checks that the app writes nothing to the system log.
+
 ## v0.18.3 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without making it the SMS app: the welcome screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in code and unit tests.
@@ -357,7 +372,7 @@ A privacy and security tidy-up. Nothing changes in how you text.
 - **Every build now proves TextCtrl stays offline:** the build fails if the app ever gets the internet or a network permission, or if anything from Google Play services, Firebase, ML Kit, Play Core or Tink ends up in it. It also checks that the Gradle wrapper in the repo is the official one before running it.
 - **The repo ignores signing files and `google-services.json`**, so they can never be committed by accident.
 - **New SECURITY.md:** how to report a security problem privately, what counts, and the fingerprint of TextCtrl's release signing key.
-- **README:** a new **Permissions** section lists every permission the app has with the reason for each; the privacy section lists the links in About and says TextCtrl is Google-free; the Ctrl series list now has all 28 apps, with ChatCtrl instead of its old name ElementCtrl.
+- **README:** a new **Permissions** section lists every permission the app has with the reason for each; the privacy section lists the links in About and says TextCtrl is Google-free; the Ctrl series list now has all 28 apps, including ChatCtrl.
 
 ## v0.6.3 (2026-10-30)
 
