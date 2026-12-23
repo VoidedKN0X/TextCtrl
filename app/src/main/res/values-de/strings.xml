@@ -283,7 +283,12 @@
     <string name="lock_forgot">PIN vergessen?</string>
     <string name="lock_forgot_title">PIN vergessen?</string>
     <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden. Bestätige mit der Displaysperre deines Smartphones, dass du es bist, um die App-Sperre auszuschalten. Mit der alten PIN verschlüsselte Entwürfe werden gelöscht; deine Nachrichten bleiben.</string>
-    <string name="lock_forgot_no_screen_lock">Die PIN kann nicht wiederhergestellt werden, und dieses Smartphone hat keine Displaysperre, um zu bestätigen, dass du es bist. Um neu anzufangen, lösche den Speicher von TextCtrl in den Android-Einstellungen (deine Nachrichten bleiben).</string>
+    <string name="lock_erase_body">Die PIN kann nicht wiederhergestellt werden, und die Displaysperre dieses Smartphones kann nicht bestätigen, dass du es bist: Sie war noch nicht da, als du die PIN zuletzt eingegeben hast, oder wurde seitdem entfernt. Die App-Sperre lässt sich dann nur zusammen mit allem entfernen, was TextCtrl aufbewahrt:\n\n• Entwürfe und geplante Nachrichten (sie werden nicht gesendet)\n• die Liste der verborgenen Chats und ihre PIN\n• Sterne, angeheftete Chats und andere Markierungen\n• Spamfilter, Vorlagen, deine Signatur und die Einstellungen von TextCtrl\n\nDeine Nachrichten werden nicht gelöscht. Sie liegen im Nachrichtenspeicher von Android: Jede App, die du zur SMS-App machst, kann sie lesen, und ohne die Sperre auch TextCtrl, samt den verborgenen Chats.</string>
+    <string name="lock_erase_continue">Weiter</string>
+    <string name="lock_erase_sure_title">Endgültig löschen?</string>
+    <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. TextCtrl schließt sich und startet wie frisch installiert.</string>
+    <string name="lock_erase_confirm">Alles löschen</string>
+    <string name="lock_erase_failed">Android hat nichts gelöscht. Versuche es erneut oder lösche den Speicher von TextCtrl in den Android-Einstellungen.</string>
     <string name="lock_forgot_confirm">Bestätigen und zurücksetzen</string>
     <string name="lock_reset_prompt_title">App-Sperre von TextCtrl zurücksetzen</string>
     <string name="lock_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist</string>
@@ -422,7 +427,6 @@
     <string name="hidden_stop_confirm">Alle anzeigen</string>
     <string name="hidden_forgot_title">PIN für verborgene Chats vergessen?</string>
     <string name="hidden_forgot_body">Sie kann nicht wiederhergestellt werden. Bestätige mit der Displaysperre deines Smartphones, dass du es bist, dann kehren die verborgenen Chats in die Chats zurück und du kannst eine neue PIN einrichten.</string>
-    <string name="hidden_forgot_no_screen_lock">Sie kann nicht wiederhergestellt werden, und dieses Smartphone hat keine Displaysperre, um zu bestätigen, dass du es bist. Um neu anzufangen, lösche den Speicher von TextCtrl in den Android-Einstellungen (deine Nachrichten bleiben).</string>
 
     <!-- Backup -->
     <string name="backup_title">Sichern und wiederherstellen</string>

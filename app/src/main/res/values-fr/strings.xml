@@ -283,7 +283,12 @@
     <string name="lock_forgot">Code oublié ?</string>
     <string name="lock_forgot_title">Vous avez oublié votre code ?</string>
     <string name="lock_forgot_body">Le code ne peut pas être récupéré. Confirmez votre identité avec le verrouillage d\'écran de votre téléphone pour désactiver le verrouillage de l\'appli. Les brouillons chiffrés avec l\'ancien code sont supprimés ; vos messages restent.</string>
-    <string name="lock_forgot_no_screen_lock">Le code ne peut pas être récupéré, et ce téléphone n\'a pas de verrouillage d\'écran pour confirmer votre identité. Pour repartir de zéro, effacez le stockage de TextCtrl dans les paramètres Android (vos messages restent).</string>
+    <string name="lock_erase_body">Le code ne peut pas être récupéré, et le verrouillage d\'écran de ce téléphone ne peut pas confirmer votre identité : il n\'existait pas quand vous avez saisi le code pour la dernière fois, ou il a été supprimé depuis. Le verrouillage de l\'appli ne peut alors disparaître qu\'avec tout ce que TextCtrl conserve :\n\n• les brouillons et messages programmés (ils ne seront pas envoyés)\n• la liste des discussions masquées et son code\n• les étoiles, épingles et autres marques des discussions\n• les filtres anti-spam, les modèles, votre signature et les paramètres de TextCtrl\n\nVos messages ne sont pas effacés. Ils sont dans le stockage des messages d\'Android : toute appli définie comme appli SMS peut les lire, et TextCtrl aussi une fois le verrouillage supprimé, discussions masquées comprises.</string>
+    <string name="lock_erase_continue">Continuer</string>
+    <string name="lock_erase_sure_title">Effacer définitivement ?</string>
+    <string name="lock_erase_sure_body">C\'est irréversible. TextCtrl se ferme et redémarre comme après l\'installation.</string>
+    <string name="lock_erase_confirm">Tout effacer</string>
+    <string name="lock_erase_failed">Android n\'a rien effacé. Réessayez, ou effacez le stockage de TextCtrl dans les paramètres Android.</string>
     <string name="lock_forgot_confirm">Confirmer et réinitialiser</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de TextCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité</string>
@@ -422,7 +427,6 @@
     <string name="hidden_stop_confirm">Tout afficher</string>
     <string name="hidden_forgot_title">Vous avez oublié le code des discussions masquées ?</string>
     <string name="hidden_forgot_body">Il ne peut pas être récupéré. Confirmez votre identité avec le verrouillage d\'écran de votre téléphone, et les discussions masquées reviennent dans Discussions pour que vous puissiez définir un nouveau code.</string>
-    <string name="hidden_forgot_no_screen_lock">Il ne peut pas être récupéré, et ce téléphone n\'a pas de verrouillage d\'écran pour confirmer votre identité. Pour repartir de zéro, effacez le stockage de TextCtrl dans les paramètres Android (vos messages restent).</string>
 
     <!-- Backup -->
     <string name="backup_title">Sauvegarde et restauration</string>

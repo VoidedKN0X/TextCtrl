@@ -21,6 +21,7 @@ class TextCtrlApp : Application() {
         super.onCreate()
         instance = this
         container = AppContainer(this)
+        container.finishReset()
         container.notifier.createChannels()
         container.contacts.refresh()
         // Alarms don't survive a restart or an update: set the schedule and the daily clean-up again.

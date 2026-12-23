@@ -4,6 +4,18 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.5 (2026-12-23)
+
+Checked before this release was published: on a Samsung Galaxy S9 without a screen lock, as the phone's SMS app: "Forgot PIN?" for the app lock and for the hidden chats, the largest text, erasing everything and starting again; and the update from 0.18.4 with both PINs and a template, which all stay. Not tried: the link with a phone's screen lock (it only has automatic tests), and a reset or update with chats actually hidden.
+
+### Fixed
+- **"Forgot PIN?" can no longer be passed with a screen lock somebody else just set.** Whoever held a phone without a screen lock could set one and then use it to turn the app lock off, or to bring the hidden chats back. The app lock is now linked to the screen lock the phone has while you enter the app PIN. Removing that screen lock breaks the link; changing it doesn't.
+- **Without such a link, the app lock can only go together with everything TextCtrl keeps itself.** TextCtrl first says exactly what is erased and what stays, asks twice, and then lets Android clear its storage, so nothing can stay behind halfway. Nothing is ever erased by itself.
+
+The hidden chats' own PIN works the same way. Your messages are never erased: they are in Android's message store, where any app you make the SMS app can read them.
+
+Already using the app lock? The link is made the next time you unlock with your PIN. Resetting asks for the phone's PIN, pattern or password; a fingerprint isn't enough.
+
 ## v0.18.4 (2026-12-22)
 
 Checked on a spare test phone without a SIM card before this release was published: nothing could really be sent or received there.

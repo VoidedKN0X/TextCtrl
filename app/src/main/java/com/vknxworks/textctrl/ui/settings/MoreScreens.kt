@@ -1,17 +1,4 @@
 package com.vknxworks.textctrl.ui.settings
-import com.vknxworks.textctrl.ui.components.NoAutofill
-
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.style.TextAlign
-import com.vknxworks.textctrl.ui.components.CtrlAlertDialog
-import com.vknxworks.textctrl.ui.components.CtrlFieldShape
-import com.vknxworks.textctrl.ui.components.ctrlFieldColors
-import com.vknxworks.textctrl.ui.components.topDivider
-import com.vknxworks.textctrl.ui.theme.CtrlColors
-import com.vknxworks.textctrl.ui.theme.CtrlType
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,7 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,9 +26,11 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
@@ -59,16 +50,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -78,36 +74,44 @@ import com.vknxworks.textctrl.R
 import com.vknxworks.textctrl.container
 import com.vknxworks.textctrl.data.backup.BackupState
 import com.vknxworks.textctrl.data.backup.XmlState
-import androidx.compose.material.icons.outlined.FileOpen
-import androidx.compose.material.icons.outlined.SaveAs
-import androidx.compose.ui.res.pluralStringResource
+import com.vknxworks.textctrl.data.lock.LockReset
 import com.vknxworks.textctrl.data.lock.LockVault
 import com.vknxworks.textctrl.data.schedule.Scheduled
 import com.vknxworks.textctrl.ui.chats.HiddenChatList
 import com.vknxworks.textctrl.ui.components.ActionSheet
 import com.vknxworks.textctrl.ui.components.ConfirmDialog
+import com.vknxworks.textctrl.ui.components.CtrlAlertDialog
+import com.vknxworks.textctrl.ui.components.CtrlFieldShape
 import com.vknxworks.textctrl.ui.components.Group
 import com.vknxworks.textctrl.ui.components.GroupRow
 import com.vknxworks.textctrl.ui.components.MessageView
+import com.vknxworks.textctrl.ui.components.NoAutofill
 import com.vknxworks.textctrl.ui.components.ScreenTopBar
 import com.vknxworks.textctrl.ui.components.SecureScreen
-import com.vknxworks.textctrl.ui.components.ShieldScreen
 import com.vknxworks.textctrl.ui.components.SheetAction
+import com.vknxworks.textctrl.ui.components.ShieldScreen
 import com.vknxworks.textctrl.ui.components.clockTime
+import com.vknxworks.textctrl.ui.components.ctrlFieldColors
 import com.vknxworks.textctrl.ui.components.runTask
 import com.vknxworks.textctrl.ui.components.shortTime
+import com.vknxworks.textctrl.ui.components.topDivider
 import com.vknxworks.textctrl.ui.lock.AppLock
+import com.vknxworks.textctrl.ui.lock.ForgotPinDialogs
+import com.vknxworks.textctrl.ui.lock.ForgotStep
 import com.vknxworks.textctrl.ui.lock.PinPadScreen
 import com.vknxworks.textctrl.ui.lock.findActivity
+import com.vknxworks.textctrl.ui.lock.firstForgotStep
 import com.vknxworks.textctrl.ui.nav.LocalNavigator
+import com.vknxworks.textctrl.ui.theme.CtrlColors
+import com.vknxworks.textctrl.ui.theme.CtrlType
 import com.vknxworks.textctrl.ui.theme.Gutter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 // ======================================================================== hidden chats
 
@@ -134,7 +138,7 @@ fun HiddenChatsScreen() {
     var lockout by remember { mutableLongStateOf(vault.lockoutRemaining()) }
     var menu by remember { mutableStateOf(false) }
     var stopping by remember { mutableStateOf(false) }
-    var forgetting by remember { mutableStateOf(false) }
+    var forgetting by rememberSaveable { mutableStateOf(ForgotStep.NONE) }
 
     LaunchedEffect(lockout > 0) {
         while (lockout > 0) {
@@ -246,7 +250,7 @@ fun HiddenChatsScreen() {
             confirmLabel = stringResource(if (step == HiddenStep.REPEAT || step == HiddenStep.CHANGE_REPEAT) R.string.lock_done else if (step == HiddenStep.UNLOCK) R.string.lock_ok else R.string.lock_next),
             bottom = {
                 if (step == HiddenStep.UNLOCK && vault.enabled) {
-                    TextButton(onClick = { forgetting = true }) { Text(stringResource(R.string.lock_forgot)) }
+                    TextButton(onClick = { scope.launch { forgetting = firstForgotStep(vault) } }) { Text(stringResource(R.string.lock_forgot)) }
                 }
                 TextButton(onClick = { if (step == HiddenStep.CHANGE || step == HiddenStep.CHANGE_REPEAT) { step = HiddenStep.UNLOCK; pin = "" } else nav.back() }) {
                     Text(stringResource(R.string.lock_cancel))
@@ -295,30 +299,20 @@ fun HiddenChatsScreen() {
         }
     }
 
-    if (forgetting) {
-        val canReset = AppLock.screenLockAvailable(context)
-        ConfirmDialog(
-            stringResource(R.string.hidden_forgot_title),
-            stringResource(if (canReset) R.string.hidden_forgot_body else R.string.hidden_forgot_no_screen_lock),
-            stringResource(if (canReset) R.string.lock_forgot_confirm else R.string.close),
-            onDismiss = { forgetting = false },
-        ) {
-            forgetting = false
-            val activity = context.findActivity() ?: return@ConfirmDialog
-            if (!canReset) return@ConfirmDialog
-            // Only the phone's owner may reset it; the hidden chats come back to Chats.
-            AppLock.screenLockAuthenticate(activity) { error ->
-                if (error == null) {
-                    c.chats.hidden.value.forEach { c.chats.setHidden(it, false) }
-                    vault.disable()
-                    c.closeHidden()
-                    step = HiddenStep.CHOOSE
-                    nav.back()
-                } else {
-                    message = error
-                }
-            }
-        }
+    // The hidden chats come back to Chats, for the phone's owner only.
+    ForgotPinDialogs(
+        step = forgetting,
+        onStep = { forgetting = it },
+        vault = vault,
+        title = stringResource(R.string.hidden_forgot_title),
+        confirmBody = stringResource(R.string.hidden_forgot_body),
+        eraseBody = stringResource(R.string.lock_erase_body),
+        onError = { message = it },
+        onErase = { c.resetHidden(LockReset.ERASE) },
+    ) {
+        c.resetHidden(LockReset.KEEP)
+        step = HiddenStep.CHOOSE
+        nav.back()
     }
 }
 

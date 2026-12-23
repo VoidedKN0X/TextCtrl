@@ -11,12 +11,13 @@ import com.vknxworks.textctrl.data.backup.XmlTransfer
 import com.vknxworks.textctrl.data.files.CacheFiles
 import com.vknxworks.textctrl.data.filters.Filters
 import com.vknxworks.textctrl.data.filters.RuleFiles
+import com.vknxworks.textctrl.data.lock.LockReset
 import com.vknxworks.textctrl.data.lock.LockVault
 import com.vknxworks.textctrl.data.schedule.Cleaner
 import com.vknxworks.textctrl.data.schedule.Scheduler
 import com.vknxworks.textctrl.data.settings.ChatPrefs
-import com.vknxworks.textctrl.data.settings.SnippetStore
 import com.vknxworks.textctrl.data.settings.SettingsRepository
+import com.vknxworks.textctrl.data.settings.SnippetStore
 import com.vknxworks.textctrl.notify.Notifier
 import com.vknxworks.textctrl.sms.Blocklist
 import com.vknxworks.textctrl.sms.Contacts
@@ -130,13 +131,34 @@ class AppContainer(val context: Context) {
     }
 
     /**
-     * "Forgot PIN?", after the phone's own screen lock confirmed it's you: turns the app lock off.
+     * "Forgot PIN?", after the screen lock linked to the app lock was entered (without it the lock screen only
+     * offers to erase everything): turns the app lock off.
      * Drafts encrypted with the forgotten PIN can't be read any more and are removed.
+     * With [LockReset.ERASE], Android clears all of it. Runs to the end, also when the screen goes ([LockReset]).
      */
-    suspend fun resetLock() {
-        withContext(Dispatchers.IO) { chats.dropSealedDrafts() }
-        vault.disable()
-        AppLock.markUnlocked()
+    fun resetLock(what: String) {
+        appScope.launch {
+            val ok = LockReset.run(vault, what, { LockReset.eraseApp(context) }) {
+                withContext(Dispatchers.IO) { chats.dropSealedDrafts() }
+            }
+            if (!ok) LockReset.tellFailed(context) else if (what != LockReset.ERASE) AppLock.markUnlocked()
+        }
+    }
+
+    /** At the start: a reset that was cut off goes on where it was, before anything is shown. */
+    fun finishReset() {
+        vault.unfinishedReset?.let(::resetLock)
+        hiddenVault.unfinishedReset?.let(::resetHidden)
+    }
+
+    /** The same for the hidden chats' own PIN: they go back to Chats, or everything TextCtrl keeps is erased. */
+    fun resetHidden(what: String) {
+        appScope.launch {
+            val ok = LockReset.run(hiddenVault, what, { LockReset.eraseApp(context) }) {
+                withContext(Dispatchers.Main) { chats.hidden.value.forEach { chats.setHidden(it, false) } }
+            }
+            if (!ok) LockReset.tellFailed(context) else if (what != LockReset.ERASE) withContext(Dispatchers.Main) { closeHidden() }
+        }
     }
 
     /** Locked: wipe the key from memory. */

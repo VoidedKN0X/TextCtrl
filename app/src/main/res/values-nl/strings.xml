@@ -268,7 +268,12 @@
     <string name="lock_forgot">Pincode vergeten?</string>
     <string name="lock_forgot_title">Je pincode vergeten?</string>
     <string name="lock_forgot_body">De pincode kan niet teruggehaald worden. Bevestig met de schermvergrendeling van je telefoon dat jij het bent om de app-vergrendeling uit te zetten. Concepten die met de oude pincode versleuteld zijn, worden verwijderd; je berichten blijven.</string>
-    <string name="lock_forgot_no_screen_lock">De pincode kan niet teruggehaald worden, en deze telefoon heeft geen schermvergrendeling om te bevestigen dat jij het bent. Om opnieuw te beginnen wis je de opslag van TextCtrl in de instellingen van Android (je berichten blijven).</string>
+    <string name="lock_erase_body">De pincode kan niet teruggehaald worden, en de schermvergrendeling van deze telefoon kan niet bevestigen dat jij het bent: die was er niet toen je de pincode het laatst invoerde, of is sindsdien verwijderd. De app-vergrendeling kan dan alleen weg samen met alles wat TextCtrl bewaart:\n\n• concepten en geplande berichten (die worden niet verstuurd)\n• de lijst met verborgen chats en de pincode ervan\n• sterren, vastgezette chats en andere markeringen\n• spamfilters, sjablonen, je handtekening en de instellingen van TextCtrl\n\nJe berichten worden niet gewist. Ze staan in de berichtenopslag van Android, waar elke app die je als sms-app instelt ze kan lezen, en zonder de vergrendeling ook in TextCtrl, met de verborgen chats erbij.</string>
+    <string name="lock_erase_continue">Doorgaan</string>
+    <string name="lock_erase_sure_title">Definitief wissen?</string>
+    <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. TextCtrl sluit en begint alsof het net geïnstalleerd is.</string>
+    <string name="lock_erase_confirm">Alles wissen</string>
+    <string name="lock_erase_failed">Android heeft niets gewist. Probeer het opnieuw, of wis de opslag van TextCtrl in de instellingen van Android.</string>
     <string name="lock_forgot_confirm">Bevestigen en resetten</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van TextCtrl resetten</string>
     <string name="lock_reset_prompt_subtitle">Gebruik de schermvergrendeling van je telefoon om te bevestigen dat jij het bent</string>
@@ -400,7 +405,6 @@
     <string name="hidden_stop_confirm">Alles weer tonen</string>
     <string name="hidden_forgot_title">Pincode van je verborgen chats vergeten?</string>
     <string name="hidden_forgot_body">Die kan niet teruggehaald worden. Bevestig met de schermvergrendeling van je telefoon dat jij het bent, en de verborgen chats gaan terug naar Chats zodat je een nieuwe pincode kunt instellen.</string>
-    <string name="hidden_forgot_no_screen_lock">Die kan niet teruggehaald worden, en deze telefoon heeft geen schermvergrendeling om te bevestigen dat jij het bent. Om opnieuw te beginnen wis je de opslag van TextCtrl in de instellingen van Android (je berichten blijven).</string>
     <!-- Backup -->
     <string name="backup_title">Back-up en herstel</string>
     <string name="backup_subtitle">Al je berichten, in een versleuteld bestand dat je zelf bijhoudt</string>
