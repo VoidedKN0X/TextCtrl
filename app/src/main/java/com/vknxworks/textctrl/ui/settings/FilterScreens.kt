@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.settings
 
+import com.vknxworks.textctrl.ui.nav.rememberEditorPage
 import com.vknxworks.textctrl.ui.components.HiddenGate
 import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import android.widget.Toast
@@ -102,8 +103,10 @@ fun FiltersScreen() {
     val notifySummary by c.filters.notifySummary.collectAsStateWithLifecycle()
     val blocked by c.filters.blockedCount.collectAsStateWithLifecycle()
     val unreadable by c.filters.unreadable.collectAsStateWithLifecycle()
-    var editing by remember { mutableStateOf<FilterRule?>(null) }
-    var adding by remember { mutableStateOf(false) }
+    val page = rememberEditorPage()
+    var editing by remember(page) { page.keep("editing") { mutableStateOf<FilterRule?>(null) } }
+    var adding by remember(page) { page.keep("adding") { mutableStateOf(false) } }
+    val typing = remember(page) { page.keep("typing") { RuleTyping() } }
     var exportCsv by remember { mutableStateOf(false) }
 
     val exportDone = stringResource(R.string.filters_exported)
@@ -221,33 +224,49 @@ fun FiltersScreen() {
         }
     }
     if (adding) {
-        RuleDialog(null, onDismiss = { adding = false }, onDelete = null) { kind, pattern, action ->
+        RuleDialog(null, typing, onDismiss = { adding = false; typing.now = null }, onDelete = null) { kind, pattern, action ->
             adding = false
+            typing.now = null
             c.filters.add(kind, pattern, action)
         }
     }
     editing?.let { rule ->
         RuleDialog(
             rule,
-            onDismiss = { editing = null },
-            onDelete = { editing = null; c.filters.remove(rule.id) },
+            typing,
+            onDismiss = { editing = null; typing.now = null },
+            onDelete = { editing = null; typing.now = null; c.filters.remove(rule.id) },
         ) { kind, pattern, action ->
             editing = null
+            typing.now = null
             c.filters.update(rule.copy(kind = kind, pattern = pattern, action = action))
         }
     }
 }
 
+/** The filter being written, for as long as its dialog is open. */
+private class RuleTyping {
+    class Rule(rule: FilterRule?) {
+        var kind by mutableStateOf(rule?.kind ?: RuleKind.KEYWORD)
+        var pattern by mutableStateOf(rule?.pattern.orEmpty())
+        var action by mutableStateOf(rule?.action ?: RuleAction.SPAM)
+    }
+
+    var now: Rule? = null
+}
+
 @Composable
 private fun RuleDialog(
     rule: FilterRule?,
+    typing: RuleTyping,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)?,
     onSave: (RuleKind, String, RuleAction) -> Unit,
 ) {
-    var kind by remember { mutableStateOf(rule?.kind ?: RuleKind.KEYWORD) }
-    var pattern by remember { mutableStateOf(rule?.pattern.orEmpty()) }
-    var action by remember { mutableStateOf(rule?.action ?: RuleAction.SPAM) }
+    val written = remember(typing) { typing.now ?: RuleTyping.Rule(rule).also { typing.now = it } }
+    var kind by written::kind
+    var pattern by written::pattern
+    var action by written::action
     var pickKind by remember { mutableStateOf(false) }
     var pickAction by remember { mutableStateOf(false) }
     var tried by remember { mutableStateOf(false) }

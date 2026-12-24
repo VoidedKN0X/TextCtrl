@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.nav
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.displayCutout
@@ -130,29 +131,30 @@ private fun MainScaffold() {
     }
 
     // Notifications, "text this number", shares from other apps and the launcher shortcut.
-    val pending by c.pendingAction.collectAsStateWithLifecycle()
-    LaunchedEffect(pending, backStack != null) {
-        val action = pending ?: return@LaunchedEffect
-        if (backStack == null) return@LaunchedEffect
-        c.pendingAction.value = null
-        when (action) {
-            is PendingAction.OpenChat -> navigator.openChatFresh(action.threadId)
-            PendingAction.NewChat -> navigator.navigateNow(NewChatRoute())
-            PendingAction.OpenSpam -> navigator.navigateNow(SpamRoute)
-            PendingAction.OpenScheduled -> navigator.navigateNow(ScheduledRoute)
-            is PendingAction.Compose -> {
-                c.composeDraft.value = action
-                if (action.recipients.isEmpty()) {
-                    navigator.navigateNow(NewChatRoute(forward = true))
-                } else {
-                    val thread = runCatching { withContext(Dispatchers.IO) { c.store.threadIdFor(action.recipients) } }.getOrNull()
-                    if (thread != null) navigator.openChatFresh(thread)
+    LaunchedEffect(Unit) {
+        // Opened by another app while closed: the screens have to exist before one can be opened.
+        c.pendingAction.handEach(ready = { navController.currentBackStackEntryFlow.first() }) { action ->
+            when (action) {
+                is PendingAction.OpenChat -> { { navigator.openChatFromOutside(action.threadId) } }
+                PendingAction.NewChat -> { { navigator.navigateNow(NewChatRoute()) } }
+                PendingAction.OpenSpam -> { { navigator.navigateNow(SpamRoute) } }
+                PendingAction.OpenScheduled -> { { navigator.navigateNow(ScheduledRoute) } }
+                is PendingAction.Compose -> {
+                    val thread = if (action.recipients.isEmpty()) null
+                    else runCatching { withContext(Dispatchers.IO) { c.store.threadIdFor(action.recipients) } }.getOrNull();
+                    {
+                        c.composeDraft.value = action.copy(threadId = thread)
+                        // Nobody given, or no chat could be made for the number: you pick who gets it.
+                        if (thread == null) navigator.navigateNow(NewChatRoute(forward = true)) else navigator.openChatFromOutside(thread)
+                    }
                 }
             }
         }
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator) {
+    // What is being written in Templates and Filters stays while a chat opened from outside lies on top.
+    val shelf = remember(navController) { EditorShelf() }
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalEditorShelf provides shelf) {
         // One navigation host for both layouts: turning the phone keeps the page you were on.
         val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {

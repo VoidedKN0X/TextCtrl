@@ -4,6 +4,27 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.7 (2026-12-24)
+
+**Filter rules did nothing until now.** Adding one closed the app, and a rule you did have let every message through. They work in this version.
+
+This version is also for everybody whose PIN is refused since a system update. Some phones no longer give apps the keys they keep in the phone's separate security chip, and TextCtrl needs such a key to check your PIN. Your PIN was right all along.
+
+Checked on a test phone (Galaxy S9, Android 16) with test builds and made-up messages; nothing was really sent. The same messages went to both versions: 0.18.6 let all of them through, and in this version a rule on a word and a rule on a sender moved theirs to Spam, while a message without a match, and one in a chat you wrote in, stayed where it was. The update from 0.18.6 keeps your PIN, a draft, a hidden chat and your rules. With a key that doesn't work, both PINs could be replaced as described below. That phone has no separate security chip, so that fault was imitated, and so were the fingerprint and the screen lock.
+
+### Fixed
+- **Filter rules work.** One check in TextCtrl was written in a way Android doesn't accept, so Add filter closed the app and no message was ever filtered. Messages that came in before stay where they are.
+- **A right PIN is no longer called wrong when the phone can't use the key behind it.** The lock screen now says what is going on. If you use fingerprint unlock, your fingerprint opens TextCtrl and you choose a PIN again; it can be the same one. Your drafts stay.
+- **The hidden chats' own PIN has the same way back.** Confirm with the phone's screen lock, then choose a new PIN. The chats stay hidden the whole time. This needs the link with your screen lock that TextCtrl makes since 0.18.5 when you enter that PIN; without it, TextCtrl keeps trying, and "Forgot PIN?" first says what would be erased.
+- **A PIN that couldn't be checked doesn't count as a wrong try.**
+- **Writing to a number from another app always opens the chat.** The request could get lost while TextCtrl looked up the chat. If no chat can be made for the number, you now pick who gets the text.
+- **A chat that is already open keeps what you typed** when another app or a notification opens it again; text from the other app goes behind it. A template or filter you are writing stays under the chat that opens.
+- **A message you are typing is saved when TextCtrl locks right after switching chats.** It could get lost.
+- Changing the hidden chats' PIN: if the new PIN can't be saved, TextCtrl says so and the hidden chats stay closed.
+
+### Changed
+- PINs that still work move by themselves to a new key outside the separate security chip, the next time you enter them.
+
 ## v0.18.6 (2026-12-24)
 
 A safety release. After a system update, some phones no longer give apps the keys they keep in the phone's separate security chip. TextCtrl could then delete what it couldn't open. If you have scheduled messages, filters, hidden chats or templates, install this version before you do anything else in TextCtrl.

@@ -121,6 +121,8 @@ fun NewChatScreen(forward: Boolean) {
         opening[0] = true
         scope.launch {
             val thread = runCatching { withContext(Dispatchers.IO) { c.store.threadIdFor(numbers) } }.getOrNull() ?: return@launch
+            // For that chat only.
+            c.composeDraft.value = c.composeDraft.value?.copy(threadId = thread)
             nav.replaceWithChat(thread)
         }
     }

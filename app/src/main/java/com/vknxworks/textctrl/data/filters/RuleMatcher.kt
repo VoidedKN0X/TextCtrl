@@ -203,7 +203,7 @@ object RuleMatcher {
         return open <= MAX_OPEN_REPEATS
     }
 
-    private val BRACES = Regex("""\{(\d{1,4})(,?)(\d{0,4})}""")
+    private val BRACES = Regex("""\{(\d{1,4})(,?)(\d{0,4})\}""")
 
     fun isShortCode(address: String): Boolean {
         val clean = address.filter { !it.isWhitespace() && it != '-' }

@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.nav
 
+import androidx.navigation.toRoute
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -49,6 +50,17 @@ class Navigator(val nav: NavHostController) {
     /** Opens a chat from outside (a notification, "text this number"): the chat list stays behind it. */
     fun openChatFresh(threadId: Long) {
         nav.navigate(ChatRoute(threadId)) { popUpTo(nav.graph.findStartDestination().id) }
+    }
+
+    /**
+     * The same for what was asked for from outside. A chat that is already on top stays as it is, and a template or
+     * filter being written stays under the chat instead of being closed.
+     */
+    fun openChatFromOutside(threadId: Long) {
+        val top = nav.currentBackStackEntry
+        if (top?.destination?.hasRoute<ChatRoute>() == true && top.toRoute<ChatRoute>().threadId == threadId) return
+        val editors = listOf<Any>(SnippetsRoute, FiltersRoute).any { runCatching { nav.getBackStackEntry(it) }.isSuccess }
+        if (editors) navigateNow(ChatRoute(threadId)) else openChatFresh(threadId)
     }
 
     /** The chat picked on the New chat screen takes that screen's place. */

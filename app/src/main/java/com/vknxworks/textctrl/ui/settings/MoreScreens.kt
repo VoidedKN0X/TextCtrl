@@ -92,6 +92,7 @@ import com.vknxworks.textctrl.ui.components.ScreenTopBar
 import com.vknxworks.textctrl.ui.components.SecureScreen
 import com.vknxworks.textctrl.ui.components.SheetAction
 import com.vknxworks.textctrl.ui.components.ShieldScreen
+import com.vknxworks.textctrl.ui.components.PillButton
 import com.vknxworks.textctrl.ui.components.dayAndTime
 import com.vknxworks.textctrl.ui.components.ctrlFieldColors
 import com.vknxworks.textctrl.ui.components.runTask
@@ -100,6 +101,7 @@ import com.vknxworks.textctrl.ui.components.topDivider
 import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.lock.ForgotPinDialogs
 import com.vknxworks.textctrl.ui.lock.ForgotStep
+import com.vknxworks.textctrl.ui.lock.LockFrame
 import com.vknxworks.textctrl.ui.lock.PinPadScreen
 import com.vknxworks.textctrl.ui.lock.findActivity
 import com.vknxworks.textctrl.ui.lock.firstForgotStep
@@ -141,6 +143,32 @@ fun HiddenChatsScreen() {
     var menu by remember { mutableStateOf(false) }
     var stopping by remember { mutableStateOf(false) }
     var forgetting by rememberSaveable { mutableStateOf(ForgotStep.NONE) }
+    // The key behind this PIN can't be used, so no PIN opens it; the chats are still there and still hidden.
+    var keyLost by remember { mutableStateOf(vault.pinKeyLost) }
+    var tryPin by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }
+    // The phone's screen lock was linked to this PIN, so it can prove that it's you.
+    var ownerLinked by remember { mutableStateOf(false) }
+
+    suspend fun checkKey(): Boolean {
+        val lost = withContext(Dispatchers.Default) { vault.checkPinKey() } == LockVault.PinKey.Lost
+        if (lost) ownerLinked = withContext(Dispatchers.IO) { vault.ownerCipher() } != null
+        keyLost = lost
+        return lost
+    }
+
+    // Asked of the secure hardware itself, before any PIN.
+    LaunchedEffect(Unit) { if (vault.enabled) checkKey() }
+
+    // Choosing a new PIN over the old one doesn't stay open for whoever picks up the phone next.
+    val returnsAtStart = remember { AppLock.returns }
+    LaunchedEffect(AppLock.returns) {
+        if (AppLock.returns != returnsAtStart && vault.enabled && step != HiddenStep.UNLOCK) {
+            step = HiddenStep.UNLOCK
+            pin = ""
+            first = ""
+        }
+    }
 
     LaunchedEffect(lockout > 0) {
         while (lockout > 0) {
@@ -189,11 +217,20 @@ fun HiddenChatsScreen() {
                 val changing = step == HiddenStep.CHANGE_REPEAT
                 busy = true
                 scope.launch {
-                    runCatching { withContext(Dispatchers.Default) { if (changing) vault.changePin(chosen) else vault.setUp(chosen) } }
+                    val saved = runCatching {
+                        withContext(Dispatchers.Default) { if (changing) vault.changePin(chosen) else { vault.setUp(chosen); true } }
+                    }.getOrDefault(false)
                     busy = false
                     pin = ""
                     first = ""
+                    if (!saved) {
+                        // Not saved, or closed meanwhile: the old PIN stays, and nothing opens.
+                        step = if (vault.enabled) HiddenStep.UNLOCK else HiddenStep.CHOOSE
+                        wrong(context.getString(R.string.lock_save_failed))
+                        return@launch
+                    }
                     message = null
+                    keyLost = false
                     step = HiddenStep.UNLOCK
                     opened()
                 }
@@ -209,16 +246,70 @@ fun HiddenChatsScreen() {
                         message = null
                         opened()
                     } else {
+                        checkKey()
                         lockout = vault.lockoutRemaining()
-                        wrong(context.getString(R.string.lock_wrong_pin))
+                        if (keyLost) {
+                            tryPin = false
+                            message = null
+                        } else wrong(context.getString(if (result == LockVault.PinResult.NotTried) R.string.lock_no_answer else R.string.lock_wrong_pin))
                     }
                 }
             }
         }
     }
 
+    /** The screen lock proves it's you; then a new PIN takes the place of the one that can't be checked. */
+    fun renewWithScreenLock() {
+        scope.launch {
+            message = null
+            val cipher = withContext(Dispatchers.IO) { vault.ownerCipher() }
+            val a = context.findActivity()
+            if (cipher == null || a == null) {
+                ownerLinked = false
+                return@launch
+            }
+            if (a.isFinishing || a.isDestroyed) return@launch
+            AppLock.screenLockAuthenticate(a, cipher, onCancel = {}, title = context.getString(R.string.hidden_renew_prompt)) { error ->
+                message = error
+                if (error == null) {
+                    pin = ""
+                    step = HiddenStep.CHOOSE
+                }
+            }
+        }
+    }
+
     val showingList = c.hiddenOpen && step == HiddenStep.UNLOCK
-    if (!showingList) {
+    if (!showingList && keyLost && !tryPin && step == HiddenStep.UNLOCK) {
+        SecureScreen()
+        LockFrame(
+            title = stringResource(R.string.hidden_title),
+            message = stringResource(R.string.hidden_key_lost) + " " +
+                stringResource(if (ownerLinked) R.string.hidden_key_lost_screen_lock else R.string.lock_key_lost_forgot),
+            error = message,
+            onBack = { nav.back() },
+        ) {
+            if (ownerLinked) PillButton(stringResource(R.string.hidden_use_screen_lock), onClick = ::renewWithScreenLock, modifier = Modifier.fillMaxWidth())
+            TextButton(
+                enabled = !asking,
+                onClick = {
+                    asking = true
+                    message = null
+                    scope.launch {
+                        val lost = checkKey()
+                        asking = false
+                        if (lost) message = context.getString(R.string.lock_key_still_lost)
+                    }
+                },
+            ) { Text(stringResource(R.string.lock_try_again), color = CtrlColors.AccentText) }
+            TextButton(onClick = { message = null; tryPin = true }) { Text(stringResource(R.string.lock_try_pin), color = CtrlColors.AccentText) }
+            // Only when the screen lock doesn't do: this loses something.
+            if (!ownerLinked) {
+                TextButton(onClick = { scope.launch { forgetting = firstForgotStep(vault) } }) { Text(stringResource(R.string.lock_forgot), color = CtrlColors.Muted) }
+            }
+            TextButton(onClick = { nav.back() }) { Text(stringResource(R.string.lock_cancel), color = CtrlColors.Muted) }
+        }
+    } else if (!showingList) {
         // The PIN screens are kept out of screenshots, like the app lock's.
         SecureScreen()
         BackHandler {

@@ -42,8 +42,8 @@ sealed interface PendingAction {
     data object OpenSpam : PendingAction
     /** The scheduled messages, from the notification that they can't be opened. */
     data object OpenScheduled : PendingAction
-    /** Write to [recipients] (or pick them first, when empty), with some text and files ready. */
-    data class Compose(val recipients: List<String>, val text: String, val attachments: List<Uri>) : PendingAction
+    /** Write to [recipients] (or pick them first, when empty), with some text and files ready. [threadId]: for that chat. */
+    data class Compose(val recipients: List<String>, val text: String, val attachments: List<Uri>, val threadId: Long? = null) : PendingAction
 }
 
 /** Manual dependency container; one per process. */

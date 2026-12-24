@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.chat
+import kotlinx.coroutines.flow.filterNotNull
 import com.vknxworks.textctrl.sms.SendException
 import com.vknxworks.textctrl.ui.theme.rememberEgg
 
@@ -301,24 +302,28 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
         }
     }
     LaunchedEffect(threadId) {
-        val draft = c.composeDraft.value ?: return@LaunchedEffect
-        c.composeDraft.value = null
-        if (draft.text.isNotBlank()) text = if (text.isBlank()) draft.text else text + "\n" + draft.text
-        val files = withContext(Dispatchers.IO) {
-            draft.attachments.distinct().map { uri ->
-                Attachment(uri, context.contentResolver.getType(uri) ?: "application/octet-stream", Messenger.displayName(context, uri))
+        // Also while this chat is already open: it goes behind what you typed.
+        c.composeDraft.filterNotNull().collect { draft ->
+            if (draft.threadId != threadId || !c.composeDraft.compareAndSet(draft, null)) return@collect
+            if (draft.text.isNotBlank()) text = if (text.isBlank()) draft.text else text + "\n" + draft.text
+            val files = withContext(Dispatchers.IO) {
+                draft.attachments.distinct().map { uri ->
+                    Attachment(uri, context.contentResolver.getType(uri) ?: "application/octet-stream", Messenger.displayName(context, uri))
+                }
             }
+            addAttachments(files)
         }
-        addAttachments(files)
     }
     val currentText by rememberUpdatedState(text)
     // Set when the chat is deleted, so leaving it doesn't save a draft for a chat that's gone.
     val deleted = remember { booleanArrayOf(false) }
     DisposableEffect(threadId) {
-        AppLock.saveBeforeLock = { if (!deleted[0]) c.chats.saveDraft(threadId, currentText) }
+        val save = { if (!deleted[0]) c.chats.saveDraft(threadId, currentText) }
+        AppLock.saveBeforeLock = save
         onDispose {
             if (!deleted[0]) c.chats.saveDraft(threadId, currentText)
-            AppLock.saveBeforeLock = null
+            // Not the one of the chat that opened over this one.
+            if (AppLock.saveBeforeLock === save) AppLock.saveBeforeLock = null
         }
     }
 

@@ -1,5 +1,7 @@
 package com.vknxworks.textctrl.ui.settings
 
+import com.vknxworks.textctrl.ui.nav.rememberEditorPage
+import androidx.compose.runtime.MutableState
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -177,9 +179,12 @@ fun SnippetsScreen() {
     val scope = rememberCoroutineScope()
     val state by c.snippets.state.collectAsStateWithLifecycle()
     val unreadable by c.snippets.unreadable.collectAsStateWithLifecycle()
-    var editSignature by remember { mutableStateOf(false) }
+    val page = rememberEditorPage()
+    var editSignature by remember(page) { page.keep("signature") { mutableStateOf(false) } }
+    // What is typed in the dialog that is open.
+    val typed = remember(page) { page.keep("typed") { mutableStateOf<String?>(null) } }
     // The template being written: its place in the list, or -1 for a new one.
-    var editing by remember { mutableStateOf<Int?>(null) }
+    var editing by remember(page) { page.keep("editing") { mutableStateOf<Int?>(null) } }
     var menu by remember { mutableStateOf<Int?>(null) }
     var startOver by remember { mutableStateOf(false) }
 
@@ -246,6 +251,7 @@ fun SnippetsScreen() {
             title = stringResource(R.string.signature_title),
             label = stringResource(R.string.signature_label),
             initial = current.signature,
+            typed = typed,
             max = Snippets.MAX_SIGNATURE,
             lines = 2,
             onDismiss = { editSignature = false },
@@ -261,6 +267,7 @@ fun SnippetsScreen() {
             title = stringResource(if (index < 0) R.string.templates_add else R.string.templates_edit),
             label = stringResource(R.string.templates_label),
             initial = current.templates.getOrNull(index).orEmpty(),
+            typed = typed,
             max = Snippets.MAX_TEMPLATE,
             lines = 6,
             onDismiss = { editing = null },
@@ -306,19 +313,24 @@ private fun SnippetDialog(
     title: String,
     label: String,
     initial: String,
+    typed: MutableState<String?>,
     max: Int,
     lines: Int,
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
-    var text by remember { mutableStateOf(initial) }
+    val text = typed.value ?: initial
+    fun close() {
+        typed.value = null
+        onDismiss()
+    }
     CtrlAlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = ::close,
         title = { Text(title) },
         text = {
             OutlinedTextField(
                 text,
-                { text = it.take(max) },
+                { typed.value = it.take(max) },
                 label = { Text(label) },
                 maxLines = lines,
                 shape = CtrlFieldShape,
@@ -326,8 +338,8 @@ private fun SnippetDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             )
         },
-        confirmButton = { TextButton(onClick = { onSave(text.trim()) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { typed.value = null; onSave(text.trim()) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
