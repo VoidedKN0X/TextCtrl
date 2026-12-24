@@ -137,9 +137,9 @@ class AppContainer(val context: Context) {
         notifier.removeAllShortcuts()
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): drafts are stored plainly again. */
+    /** Turns the app lock off (after the PIN was confirmed): drafts are encrypted with the app's own key from then on. */
     suspend fun disableLock() {
-        withContext(Dispatchers.IO) { chats.unsealDrafts() }
+        check(withContext(Dispatchers.IO) { chats.unsealDrafts() }) { "no key for the drafts" }
         vault.disable()
     }
 

@@ -119,17 +119,6 @@ class SealedFileTest {
     }
 
     @Test
-    fun discardSetsTheOldKeyFileAsideAndANewKeyIsMade() {
-        val dir = tempDir()
-        val store = DataKeyStore(dir, FakeWrapper())
-        val first = store.get(create = true)!!
-        store.discard(keep = true)
-        assertFalse(File(dir, DataKeyStore.FILE).exists())
-        assertTrue(File(dir, DataKeyStore.FILE + ".unreadable").exists())
-        assertFalse(first.contentEquals(store.get(create = true)!!))
-    }
-
-    @Test
     fun sealedTextOpensAgainAndOrdinaryTextIsToldApart() {
         val plain = String(json, Charsets.UTF_8)
         val sealed = SealedText.seal(key, plain)!!

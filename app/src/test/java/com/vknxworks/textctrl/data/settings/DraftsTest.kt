@@ -33,18 +33,54 @@ class DraftsTest {
     private class Key(var bytes: ByteArray?)
 
     @Test
-    fun withoutAKeyDraftsAreOrdinaryTextAsBefore() {
+    fun withoutAKeyADraftWaitsAndIsNeverWrittenAsPlainText() {
         val slots = Slots()
-        val drafts = Drafts(slots, Pin()) { null }
+        val held = Key(null)
+        val drafts = Drafts(slots, Pin()) { held.bytes }
         assertEquals("", drafts.read(4))
         drafts.save(4, "see you at 8")
-        assertEquals("see you at 8", slots.map["draft_4"])
-        assertEquals(setOf(4L), slots.chats)
+        drafts.save(5, "gone again")
+        drafts.save(5, "  ")
+        assertTrue(slots.map.isEmpty())
         assertEquals("see you at 8", drafts.read(4))
+        assertEquals("", drafts.read(5))
         assertFalse(drafts.needsRecovery(4))
-        drafts.save(4, "  ")
-        assertNull(slots.map["draft_4"])
-        assertTrue(slots.chats.isEmpty())
+        held.bytes = key
+        drafts.sealOrdinary()
+        assertTrue(SealedText.isSealed(slots.map["draft_4"]!!))
+        assertEquals(setOf(4L), slots.chats)
+        assertEquals("see you at 8", Drafts(slots, Pin()) { key }.read(4))
+    }
+
+    @Test
+    fun aDraftWithALostKeyIsKeptAndComesBackWithIt() {
+        val slots = Slots()
+        Drafts(slots, Pin()) { key }.save(4, "old draft")
+        val old = slots.map["draft_4"]
+        val new = ByteArray(32) { 9 }
+        val lost = Drafts(slots, Pin()) { new }
+        assertEquals("", lost.read(4))
+        lost.save(4, "")
+        assertEquals(old, slots.map["draft_4"])
+        lost.save(4, "newer")
+        val back = Drafts(slots, Pin(), { listOf(key) }) { new }
+        assertEquals("newer", back.read(4))
+        assertTrue(back.needsRecovery(4))
+        assertEquals("old draft", back.recover(4))
+    }
+
+    @Test
+    fun theLockStaysOnWhenItsDraftsHaveNoOtherKey() {
+        val slots = Slots()
+        val held = Key(null)
+        val drafts = Drafts(slots, Pin(enabled = true)) { held.bytes }
+        drafts.save(4, "locked draft")
+        val before = HashMap(slots.map)
+        assertFalse(drafts.openFromPin())
+        assertEquals(before, slots.map)
+        held.bytes = key
+        assertTrue(drafts.openFromPin())
+        assertTrue(SealedText.isSealed(slots.map["draft_4"]!!))
     }
 
     @Test
@@ -107,14 +143,15 @@ class DraftsTest {
         assertTrue(lost.needsRecovery(7))
         assertEquals("", lost.recover(7))
         // And once more: both stay.
-        val lostAgain = Drafts(slots, Pin()) { null }
+        val other = ByteArray(32) { 7 }
+        val lostAgain = Drafts(slots, Pin()) { other }
         assertEquals("", lostAgain.read(7))
         val second = slots.map["draft_7"]!!
         lostAgain.save(7, "third")
         assertEquals(old + "\n" + second, slots.map["draft_unreadable_7"])
-        assertEquals("third", slots.map["draft_7"])
+        assertEquals("third", lostAgain.read(7))
         // With the first key back, the first comes back; the one sealed with another key stays aside.
-        val back = Drafts(slots, Pin()) { key }
+        val back = Drafts(slots, Pin(), { listOf(other) }) { key }
         assertEquals("third", back.read(7))
         assertTrue(back.needsRecovery(7))
         assertEquals("first", back.recover(7))
@@ -135,12 +172,17 @@ class DraftsTest {
     fun handedBackDraftsLeaveStorageOnAnEmptySaveToo() {
         val slots = Slots()
         Drafts(slots, Pin()) { key }.save(3, "first")
+        val old = slots.map["draft_3"]
         val holder = Key(null)
         val drafts = Drafts(slots, Pin()) { holder.bytes }
         assertEquals("", drafts.read(3))
         drafts.save(3, "typed meanwhile")
-        assertEquals("typed meanwhile", slots.map["draft_3"])
+        // It waits for a key; what is stored stays as it was.
+        assertEquals(old, slots.map["draft_3"])
+        assertEquals("typed meanwhile", drafts.read(3))
         holder.bytes = key
+        drafts.sealOrdinary()
+        assertEquals(old, slots.map["draft_unreadable_3"])
         assertEquals("first", drafts.recover(3))
         // Sent: the field is empty, and nothing is left behind.
         drafts.save(3, "")

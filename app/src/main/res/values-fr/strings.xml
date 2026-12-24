@@ -753,4 +753,5 @@
     <string name="hidden_key_lost_screen_lock">Confirmez votre identité avec le verrouillage d\'écran du téléphone, puis choisissez un nouveau code PIN. Il peut être le même.</string>
     <string name="hidden_use_screen_lock">Utiliser le verrouillage d\'écran</string>
     <string name="hidden_renew_prompt">Nouveau code PIN pour vos discussions masquées</string>
+    <string name="lock_disable_failed">Le verrou reste activé : le stockage sécurisé du téléphone ne répond pas, vos brouillons ne peuvent donc pas être chiffrés sans lui. Réessayez dans un instant.</string>
 </resources>

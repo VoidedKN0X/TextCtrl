@@ -394,7 +394,11 @@ fun AppLockGate(content: @Composable () -> Unit) {
                     verifyCurrent = true,
                     verifyOnly = true,
                     cancellable = true,
-                    onDone = { c.disableLock(); AppLock.request = null },
+                    onDone = {
+                        // Not possible while the drafts can't get another key: the lock stays on, and it says so.
+                        if (runCatching { c.disableLock() }.isFailure) android.widget.Toast.makeText(context, R.string.lock_disable_failed, android.widget.Toast.LENGTH_LONG).show()
+                        AppLock.request = null
+                    },
                     onCancel = { AppLock.request = null },
                 )
                 null -> Unit

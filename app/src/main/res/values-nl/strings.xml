@@ -717,4 +717,5 @@
     <string name="hidden_key_lost_screen_lock">Bevestig met de schermvergrendeling van je telefoon dat jij het bent en kies daarna een nieuwe pincode. Het mag dezelfde zijn.</string>
     <string name="hidden_use_screen_lock">Schermvergrendeling gebruiken</string>
     <string name="hidden_renew_prompt">Nieuwe pincode voor je verborgen chats</string>
+    <string name="lock_disable_failed">Het slot blijft aan: de beveiligde opslag van de telefoon antwoordt niet, dus je concepten kunnen zonder het slot niet versleuteld worden. Probeer het straks opnieuw.</string>
 </resources>

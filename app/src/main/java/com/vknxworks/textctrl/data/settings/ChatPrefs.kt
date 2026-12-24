@@ -7,6 +7,8 @@ import com.vknxworks.textctrl.data.crypto.SaveLater
 import com.vknxworks.textctrl.data.crypto.KeptPref
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
 import com.vknxworks.textctrl.data.crypto.KeystoreWrapper
+import com.vknxworks.textctrl.data.crypto.keyForNew
+import kotlinx.coroutines.delay
 import com.vknxworks.textctrl.data.lock.LockVault
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -307,6 +309,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     // ([prepareDrafts]); everything else only uses it once it is in memory.
     private val draftKeys by lazy { DataKeyStore(appContext.filesDir, KeystoreWrapper(DATA_KEY_ALIAS)) }
     @Volatile private var draftKey: ByteArray? = null
+    @Volatile private var olderDraftKeys: List<ByteArray> = emptyList()
     private val draftKeyTried = MutableStateFlow(false)
 
     private val draftBox = Drafts(
@@ -327,21 +330,23 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
             override fun seal(plain: String): String? = vault.seal(plain)
             override fun open(sealed: String): String? = vault.open(sealed)
         },
+        { olderDraftKeys },
         { draftKey },
     )
 
     /**
-     * Gets the data key ready (made at the first start) and seals the drafts that are still ordinary text.
+     * Gets the data key ready (made at the first start) and seals the drafts that are still ordinary text. A key the
+     * phone really lost makes way for a new one and is kept; drafts sealed with it stay where they are. When the secure
+     * storage only doesn't answer, it is asked again, further and further apart; new drafts wait in memory meanwhile.
      * Slow: it asks the phone's secure hardware. Never on the main thread. Never throws.
      */
-    fun prepareDrafts() {
-        try {
-            draftKey = draftKeys.get(create = true)
-            draftBox.sealOrdinary()
-        } catch (e: Throwable) {
-            // Without a key drafts are read and written as ordinary text, as before.
-        } finally {
-            draftKeyTried.value = true
+    suspend fun prepareDrafts() {
+        retryDraftKey()
+        draftKeyTried.value = true
+        for (pause in listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L, 300_000L)) {
+            if (draftKey != null) break
+            delay(pause)
+            retryDraftKey()
         }
     }
 
@@ -349,7 +354,8 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     fun retryDraftKey() {
         try {
             draftKeys.reset()
-            draftKey = draftKeys.get(create = true)
+            draftKey = draftKeys.keyForNew()
+            olderDraftKeys = draftKeys.older()
             draftBox.sealOrdinary()
         } catch (e: Throwable) {
         }
@@ -378,8 +384,11 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     /** The app lock went on: encrypt every draft with its key. */
     fun sealDrafts() = draftBox.sealForPin()
 
-    /** The app lock went off (while unlocked): drafts leave its key and are sealed with the data key instead. */
-    fun unsealDrafts() = draftBox.openFromPin()
+    /** The app lock goes off (while unlocked): drafts leave its key for the data key. False: not possible now, nothing changed. */
+    fun unsealDrafts(): Boolean {
+        if (draftKey == null) retryDraftKey()
+        return draftBox.openFromPin()
+    }
 
     /** The PIN was reset: drafts encrypted with the old key can't be read any more. */
     fun dropSealedDrafts() = draftBox.dropPinSealed()

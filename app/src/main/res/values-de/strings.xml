@@ -753,4 +753,5 @@
     <string name="hidden_key_lost_screen_lock">Bestätige mit der Displaysperre deines Smartphones, dass du es bist, und wähle dann eine neue PIN. Es darf dieselbe sein.</string>
     <string name="hidden_use_screen_lock">Displaysperre verwenden</string>
     <string name="hidden_renew_prompt">Neue PIN für deine verborgenen Chats</string>
+    <string name="lock_disable_failed">Die App-Sperre bleibt an: Der sichere Speicher des Smartphones antwortet nicht, deshalb können deine Entwürfe ohne sie nicht verschlüsselt werden. Versuche es gleich noch einmal.</string>
 </resources>

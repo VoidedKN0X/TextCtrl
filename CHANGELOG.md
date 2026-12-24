@@ -4,6 +4,16 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.8 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones and made-up drafts; nothing was sent. While the key didn't answer, 0.18.7 saved a draft unencrypted. After the update that draft and an encrypted one were both readable and both encrypted, also with the app closed by force at each of the four steps of moving the key. With a key that didn't answer, a new draft waited and was saved by itself once the key was back. With a lost key, new drafts were saved with a new key, and the old draft came back next to the newer one when its key worked again. With the app lock on, drafts opened with the PIN while the other key didn't answer. Not tried on the phone: turning the app lock off while the key doesn't answer. The test phone has no separate security chip, so the faults were imitated.
+
+### Fixed
+- **Unsent drafts are never saved unencrypted any more.** While the phone's secure storage didn't give the key, for example after a phone update, and the app lock was off, drafts were saved unencrypted in TextCtrl's own folder on the phone, where other apps can't read. Those are encrypted as soon as there is a key again. A new draft now waits in memory until it can be encrypted; it is only lost if TextCtrl is closed before that.
+- **Drafts survive a phone update that breaks their key.** The key moves by itself out of the phone's separate security chip, one step per start, so another update can't lock drafts the same way. Drafts that can't be opened are kept and come back if their key ever works again.
+- The app lock stays on, and says why, when your drafts can't be encrypted without it at that moment.
+- **A save that can't be put in its place no longer removes the copy that was there.**
+
 ## v0.18.7 (2026-12-24)
 
 **Filter rules did nothing until now.** Adding one closed the app, and a rule you did have let every message through. They work in this version.

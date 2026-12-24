@@ -25,9 +25,11 @@ interface PinLayer {
  * Unsent drafts, one per chat, and how they are stored:
  *
  * - app lock on: encrypted with the lock's vault key (`vault1:…`), exactly as before;
- * - app lock off: encrypted with the app's data key (`TEXTCTRL-REST1:…`, [SealedText]) when that key is in
- *   memory, and as ordinary text when it isn't (no key yet, or none to be had), exactly as before;
- * - reading accepts all three, whatever the lock's state is now.
+ * - app lock off: encrypted with the app's data key (`TEXTCTRL-REST1:…`, [SealedText]);
+ * - no key yet, or none to be had now: only in memory ([waiting]) until it is there ([sealOrdinary]). Never written as
+ *   ordinary text; earlier versions did that, and such a draft is still read, and sealed as soon as there is a key;
+ * - reading accepts all of these, whatever the lock's state is now. [olderKeys] are the data keys from before a new
+ *   one had to be made: drafts sealed with those still open if the phone gives such a key again.
  *
  * [dataKey] must only hand over a key that is already in memory: [read] and [save] run on the main thread
  * while a chat opens and closes, so nothing here may wait for the phone's secure hardware.
@@ -40,8 +42,12 @@ interface PinLayer {
 class Drafts(
     private val slots: DraftSlots,
     private val pin: PinLayer,
+    private val olderKeys: () -> List<ByteArray> = { emptyList() },
     private val dataKey: () -> ByteArray?,
 ) {
+    /** Newest drafts that couldn't be encrypted yet, so not on the disk. */
+    private val waiting = HashMap<Long, String>()
+
     /** Chats whose stored draft couldn't be opened when their composer asked for it. */
     private val unseen = HashSet<Long>()
 
@@ -53,6 +59,7 @@ class Drafts(
     fun read(id: Long): String {
         // A new composer: whatever was handed to an earlier one that never saved it is offered again.
         handed.remove(id)
+        waiting[id]?.let { return it }
         val raw = slots.read(name(id)) ?: return ""
         if (pin.isSealed(raw)) return pin.open(raw).orEmpty()
         if (!SealedText.isSealed(raw)) return raw
@@ -82,10 +89,15 @@ class Drafts(
             }
         } else {
             val stored = if (pin.enabled) pin.seal(text) ?: return else sealRest(text)
+            if (stored == null) {
+                waiting[id] = text
+                return
+            }
             puts[name] = stored
             ids = ids + id
             movedAside = stuck
         }
+        waiting.remove(id)
         // What stays set aside: everything that wasn't handed back to the composer, plus the stuck draft.
         val asideName = asideName(id)
         val asideRaw = slots.read(asideName)
@@ -102,6 +114,7 @@ class Drafts(
     /** The chat is gone: its draft goes too, whatever state it is in. */
     @Synchronized
     fun discard(id: Long) {
+        waiting.remove(id)
         slots.write(emptyMap(), setOf(name(id), asideName(id)), slots.ids() - id, now = false)
         unseen -= id
         handed.remove(id)
@@ -144,9 +157,13 @@ class Drafts(
         return parts.filter { it.isNotBlank() }.joinToString("\n")
     }
 
-    /** The data key is in memory now: seals the drafts that are still ordinary text (app lock off only). */
+    /** Writes the drafts that waited for a key. */
+    private fun writeWaiting() = waiting.toMap().forEach { (id, text) -> save(id, text) }
+
+    /** The data key is in memory now: writes what waited for it, and seals drafts that are still ordinary text (app lock off only). */
     @Synchronized
     fun sealOrdinary() {
+        writeWaiting()
         if (pin.enabled) return
         val key = dataKey() ?: return
         val puts = HashMap<String, String>()
@@ -162,6 +179,7 @@ class Drafts(
     /** The app lock went on: encrypt every draft with its key. One that can't be opened stays as it is. */
     @Synchronized
     fun sealForPin() {
+        writeWaiting()
         val puts = HashMap<String, String>()
         for (id in slots.ids()) {
             val raw = slots.read(name(id)) ?: continue
@@ -172,19 +190,24 @@ class Drafts(
         slots.write(puts, emptySet(), slots.ids(), now = true)
     }
 
-    /** The app lock went off (while unlocked): drafts leave its key, and are sealed with the data key instead. */
+    /**
+     * The app lock goes off (while unlocked): drafts leave its key, and are sealed with the data key instead. False, with
+     * nothing changed, when there is no data key now: the lock's key would go and take them along.
+     */
     @Synchronized
-    fun openFromPin() {
+    fun openFromPin(): Boolean {
+        if (dataKey() == null && slots.ids().any { id -> slots.read(name(id))?.let(pin::isSealed) == true }) return false
         val puts = HashMap<String, String>()
         val removes = HashSet<String>()
         for (id in slots.ids()) {
             val raw = slots.read(name(id)) ?: continue
             if (pin.isSealed(raw)) {
                 val plain = pin.open(raw)
-                if (plain != null) puts[name(id)] = sealRest(plain) else removes += name(id)
+                if (plain != null) puts[name(id)] = sealRest(plain) ?: return false else removes += name(id)
             }
         }
         slots.write(puts, removes, slots.ids(), now = true)
+        return true
     }
 
     /** The PIN was reset: drafts encrypted with the old key can't be read any more. */
@@ -202,19 +225,11 @@ class Drafts(
         slots.write(emptyMap(), removes, ids, now = true)
     }
 
-    private fun sealRest(plain: String): String {
-        val key = dataKey() ?: return plain
-        return SealedText.seal(key, plain) ?: plain
-    }
+    /** Null when it can't be encrypted now. */
+    private fun sealRest(plain: String): String? = dataKey()?.let { SealedText.seal(it, plain) }
 
-    private fun openRest(sealed: String): String? {
-        val key = dataKey() ?: return null
-        return try {
-            SealedText.open(key, sealed)
-        } catch (e: Exception) {
-            null
-        }
-    }
+    private fun openRest(sealed: String): String? =
+        (listOfNotNull(dataKey()) + olderKeys()).firstNotNullOfOrNull { key -> runCatching { SealedText.open(key, sealed) }.getOrNull() }
 
     /** A set-aside value: sealed with the data key, or (never written by this class) ordinary text. */
     private fun openAny(value: String): String? = if (SealedText.isSealed(value)) openRest(value) else value

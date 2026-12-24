@@ -754,4 +754,5 @@
     <string name="hidden_key_lost_screen_lock">Confirm it\'s you with your phone\'s screen lock, then choose a new PIN. It can be the same one.</string>
     <string name="hidden_use_screen_lock">Use the screen lock</string>
     <string name="hidden_renew_prompt">New PIN for your hidden chats</string>
+    <string name="lock_disable_failed">The app lock stays on: the phone\'s secure storage doesn\'t answer, so your drafts can\'t be encrypted without it. Try again in a moment.</string>
 </resources>
