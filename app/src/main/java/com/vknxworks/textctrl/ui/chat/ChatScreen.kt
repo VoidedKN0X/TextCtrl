@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.chat
+import com.vknxworks.textctrl.sms.SendException
 import com.vknxworks.textctrl.ui.theme.rememberEgg
 
 import android.content.Intent
@@ -352,6 +353,7 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
         // Easter egg: a message that is only party poppers throws confetti.
         if (text.trim().let { t -> t.isNotEmpty() && t.replace("🎉", "").isBlank() }) partyEgg.fire()
         // Your signature goes under the text here, so it is also there for a scheduled message.
+        val typed = text
         val body = Snippets.sign(text.trim(), snippets?.signature.orEmpty())
         val files = attachments.toList()
         if ((body.isEmpty() && files.isEmpty()) || to.isEmpty()) return
@@ -363,7 +365,19 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
             c.runTask { c.messenger.send(to, body, files, simId) }
         } else {
             val time = at ?: (System.currentTimeMillis() + undo * 1000L)
-            c.runTask { c.scheduler.add(threadId, to, body, files, time, simId, undo = at == null) }
+            c.runTask {
+                try {
+                    c.scheduler.add(threadId, to, body, files, time, simId, undo = at == null)
+                } catch (e: SendException) {
+                    if (at != null) {
+                        // Not scheduled: the message goes back into the text field, and stays as a draft.
+                        if (text.isBlank()) text = typed
+                        if (attachments.isEmpty()) attachments.addAll(files)
+                        c.chats.saveDraft(threadId, text)
+                    }
+                    throw e
+                }
+            }
         }
     }
 
@@ -410,8 +424,8 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
     var blocking by remember { mutableStateOf(false) }
     var viewing by remember { mutableStateOf<MmsPart?>(null) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(pending.any { it.undo }) {
-        while (pending.any { it.undo }) {
+    LaunchedEffect(pending.any { it.undo && !it.missed }) {
+        while (pending.any { it.undo && !it.missed }) {
             now = System.currentTimeMillis()
             delay(250)
         }
@@ -841,8 +855,8 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
 
     pendingMenu?.let { item ->
         ActionSheet(
-            stringResource(if (item.undo) R.string.undo_title else R.string.scheduled_title),
-            null,
+            stringResource(if (item.undo && !item.missed) R.string.undo_title else R.string.scheduled_title),
+            if (item.missed) stringResource(R.string.scheduled_missed_body) else null,
             listOf(
                 SheetAction(stringResource(R.string.send_now), Icons.AutoMirrored.Outlined.Send) { c.runTask { c.scheduler.fire(item.id) } },
                 SheetAction(stringResource(R.string.edit), Icons.Outlined.Edit) { edit(item) },

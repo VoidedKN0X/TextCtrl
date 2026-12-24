@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -39,6 +40,8 @@ sealed interface PendingAction {
     data object NewChat : PendingAction
     /** The Spam folder, from the summary notification of filtered messages. */
     data object OpenSpam : PendingAction
+    /** The scheduled messages, from the notification that they can't be opened. */
+    data object OpenScheduled : PendingAction
     /** Write to [recipients] (or pick them first, when empty), with some text and files ready. */
     data class Compose(val recipients: List<String>, val text: String, val attachments: List<Uri>) : PendingAction
 }
@@ -103,6 +106,16 @@ class AppContainer(val context: Context) {
         setupDone = true
     }
 
+    /** "Don't show this in Chats": the notice stays on the screens it is about. Forgotten once everything opens again. */
+    var unreadableNoticeHidden by mutableStateOf(appPrefs.getBoolean("unreadable_notice_off", false))
+        private set
+
+    fun hideUnreadableNotice(on: Boolean = true) {
+        if (on == unreadableNoticeHidden) return
+        appPrefs.edit().putBoolean("unreadable_notice_off", on).apply()
+        unreadableNoticeHidden = on
+    }
+
     /** TextCtrl is the phone's SMS app. Checked again whenever the app comes back on screen. */
     var isDefaultSmsApp by mutableStateOf(checkDefault())
         private set
@@ -151,11 +164,28 @@ class AppContainer(val context: Context) {
         hiddenVault.unfinishedReset?.let(::resetHidden)
     }
 
+    /**
+     * Filters, hidden chats, templates: what the phone's secure storage couldn't open at the start is tried again a few
+     * times, further and further apart. The scheduled messages do this themselves ([Scheduler.restore]).
+     */
+    fun retryUnreadable() {
+        appScope.launch(Dispatchers.IO) {
+            for (pause in listOf(1_000L, 4_000L, 15_000L, 60_000L, 300_000L, 1_800_000L)) {
+                delay(pause)
+                if (reloadUnreadable()) break
+            }
+        }
+    }
+
+    /** One more try for everything that can't be opened ("Try again"). True when nothing is left that can't. */
+    fun reloadUnreadable(): Boolean = listOf(scheduler.reload(), filters.reload(), chats.reloadHidden(), snippets.reload()).all { it }
+        .also { if (it) hideUnreadableNotice(false) }
+
     /** The same for the hidden chats' own PIN: they go back to Chats, or everything TextCtrl keeps is erased. */
     fun resetHidden(what: String) {
         appScope.launch {
             val ok = LockReset.run(hiddenVault, what, { LockReset.eraseApp(context) }) {
-                withContext(Dispatchers.Main) { chats.hidden.value.forEach { chats.setHidden(it, false) } }
+                withContext(Dispatchers.Main) { chats.unhideAll() }
             }
             if (!ok) LockReset.tellFailed(context) else if (what != LockReset.ERASE) withContext(Dispatchers.Main) { closeHidden() }
         }

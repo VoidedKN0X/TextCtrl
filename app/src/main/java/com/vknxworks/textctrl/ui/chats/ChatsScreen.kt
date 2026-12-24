@@ -1,5 +1,7 @@
 package com.vknxworks.textctrl.ui.chats
 
+import com.vknxworks.textctrl.ui.components.HiddenGate
+import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import com.vknxworks.textctrl.ui.theme.pulseBackground
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -179,6 +181,9 @@ fun ChatsScreen() {
     val archived by c.chats.archived.collectAsStateWithLifecycle()
     val hidden by c.chats.hidden.collectAsStateWithLifecycle()
     val pinned by c.chats.pinned.collectAsStateWithLifecycle()
+    val unreadableScheduled by c.scheduler.unreadable.collectAsStateWithLifecycle()
+    val unreadableFilters by c.filters.unreadable.collectAsStateWithLifecycle()
+    val noticeOff = c.unreadableNoticeHidden
     var chosenFilter by rememberSaveable { mutableStateOf(Filter.ALL) }
     var openThread by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -215,6 +220,16 @@ fun ChatsScreen() {
                 } else {
                     SelectionTitle(selection.size) { selection.clear() }
                 }
+                HiddenGate(header = {
+                    if (!noticeOff && (unreadableScheduled || unreadableFilters)) {
+                        UnreadableNotice(
+                            stringResource(if (unreadableScheduled) R.string.scheduled_unreadable else R.string.filters_unreadable),
+                            stringResource(if (unreadableScheduled) R.string.scheduled_unreadable_body else R.string.filters_unreadable_body),
+                            onDismiss = { c.hideUnreadableNotice() },
+                            onOpen = { nav.navigate(if (unreadableScheduled) com.vknxworks.textctrl.ui.nav.ScheduledRoute else com.vknxworks.textctrl.ui.nav.FiltersRoute) },
+                        )
+                    }
+                }) { Column(Modifier.fillMaxSize()) {
                 if (visible != null && visible.isNotEmpty()) {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
@@ -264,6 +279,7 @@ fun ChatsScreen() {
                         onOpen = { id -> if (twoPane) openThread = id else nav.chat(id) },
                     )
                 }
+                } }
             }
             if (selection.isEmpty()) {
                 val clearance = LocalBottomClearance.current
@@ -316,7 +332,7 @@ fun ArchivedScreen() {
     val selection = remember { mutableStateListOf<Long>() }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (selection.isEmpty()) TabTitle(stringResource(R.string.tab_archived)) else SelectionTitle(selection.size) { selection.clear() }
-        when {
+        HiddenGate { when {
             list == null -> LoadingView()
             list.isEmpty() -> MessageView(
                 Icons.Outlined.Archive,
@@ -324,7 +340,7 @@ fun ArchivedScreen() {
                 stringResource(R.string.archived_empty_body),
             )
             else -> ChatList(list, archivedTab = true, state = rememberLazyListState().also { com.vknxworks.textctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.textctrl.ui.nav.ArchivedRoute, it) }, selection = selection, openThread = null, onOpen = { nav.chat(it) })
-        }
+        } }
     }
 }
 

@@ -636,10 +636,10 @@
     <string name="snippets_subtitle">Een regel onder je sms\'en, en kant-en-klare antwoorden</string>
     <string name="snippets_save_failed">Dat kon niet bewaard worden. Probeer opnieuw</string>
     <string name="snippets_unreadable">Je handtekening en sjablonen kunnen niet geopend worden</string>
-    <string name="snippets_unreadable_body">Ze zijn versleuteld bewaard en de sleutel in deze telefoon kan ze niet openen (dat gebeurt na een verhuis naar een andere telefoon). Ze blijven zoals ze zijn. Je kunt opnieuw beginnen met een lege lijst; dan worden ze verwijderd.</string>
+    <string name="snippets_unreadable_body">Ze zijn versleuteld bewaard en de beveiligde opslag van de telefoon geeft de sleutel niet. Ze blijven zoals ze zijn en TextCtrl blijft proberen. Je kunt opnieuw beginnen met een lege lijst; de oude blijft bewaard en komt erbij als ze ooit weer opengaat. Zonder de sleutel kan een update van de app ze niet openen.</string>
     <string name="snippets_start_over">Opnieuw beginnen</string>
-    <string name="snippets_start_over_title">De bewaarde handtekening en sjablonen verwijderen?</string>
-    <string name="snippets_start_over_body">Ze kunnen op deze telefoon niet geopend worden. Opnieuw beginnen verwijdert ze definitief.</string>
+    <string name="snippets_start_over_title">Opnieuw beginnen met een lege lijst?</string>
+    <string name="snippets_start_over_body">De handtekening en sjablonen die niet open kunnen, blijven op deze telefoon bewaard, maar TextCtrl kan ze alleen tonen als de sleutel weer werkt.</string>
     <string name="signature_title">Handtekening</string>
     <string name="signature_footer">Je handtekening komt op een nieuwe regel onder elke sms die je vanuit een chat stuurt, ook ingeplande. Ze komt niet onder antwoorden vanuit een melding of onder reacties, en ze telt mee voor de lengte van de sms.</string>
     <string name="signature_none">Geen handtekening</string>
@@ -685,4 +685,20 @@
     <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
     <string name="island_reduce_transparency">Minder transparantie</string>
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
+
+    <!-- Something saved can't be opened -->
+    <string name="schedule_not_saved">Dit bericht is niet gepland: het kon niet bewaard worden. Het staat weer in het tekstveld.</string>
+    <string name="scheduled_missed">Niet verstuurd · %1$s</string>
+    <string name="scheduled_not_sent">Niet verstuurd</string>
+    <string name="scheduled_missed_body">De tijd ging voorbij terwijl TextCtrl het niet kon openen. Het wordt niet meer vanzelf verstuurd.</string>
+    <string name="scheduled_unreadable">Geplande berichten kunnen niet geopend worden</string>
+    <string name="scheduled_unreadable_body">Ze worden niet verstuurd. De beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets verwijderd en TextCtrl blijft proberen. Verstuur zelf wat niet kan wachten. Nieuwe berichten werken gewoon.</string>
+    <string name="filters_unreadable">Je filters kunnen niet geopend worden</string>
+    <string name="filters_unreadable_body">Ze werken nu niet, dus ongewenste berichten kunnen binnenkomen. De beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets verwijderd en TextCtrl blijft proberen. Je kunt nieuwe filters toevoegen; een export bevat alleen die.</string>
+    <string name="hidden_unreadable">Het is niet bekend welke chats je verborg</string>
+    <string name="hidden_unreadable_body">De beveiligde opslag van de telefoon geeft de sleutel van die lijst niet. Er is niets verwijderd. Als je alle chats toont, staan de verborgen er ook tussen, ook bij zoeken en in meldingen, tot de lijst weer opengaat. Je kunt ze opnieuw verbergen.</string>
+    <string name="hidden_unreadable_show">Alle chats tonen</string>
+    <string name="unreadable_retry">Opnieuw proberen</string>
+    <string name="unreadable_still">Kan nog steeds niet geopend worden</string>
+    <string name="unreadable_dismiss">Dit niet tonen bij Chats</string>
 </resources>

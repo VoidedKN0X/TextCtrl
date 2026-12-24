@@ -1,6 +1,8 @@
 package com.vknxworks.textctrl.data.settings
 
 import android.content.Context
+import com.vknxworks.textctrl.data.crypto.Kept
+import com.vknxworks.textctrl.data.crypto.KeptPref
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,12 @@ data class Snippets(
 
         fun decode(text: String): Snippets? = runCatching { json.decodeFromString(serializer(), text).cleaned() }.getOrNull()
 
+        /** [now] with what [older] has more; null when it doesn't all fit, so nothing is dropped unseen. */
+        fun merged(now: Snippets, older: Snippets): Snippets? {
+            val all = Snippets(now.signature.ifBlank { older.signature }, (now.templates + older.templates).distinct())
+            return all.takeIf { it.templates.size <= MAX_TEMPLATES && (now.signature.isBlank() || older.signature.isBlank() || now.signature == older.signature) }
+        }
+
         /** [text] with [signature] under it, the way it is sent. Nothing is added to an empty text or twice. */
         fun sign(text: String, signature: String): String {
             val sig = signature.trim()
@@ -54,11 +62,16 @@ data class Snippets(
  * messages ([KeystoreCrypto]). Reading asks the secure hardware, which is slow, so it happens on a thread of
  * its own from the moment the app starts; until then [state] is null.
  *
- * If what is stored can't be opened (the key is gone, say after moving to another phone), it is left exactly
- * as it is: [unreadable] is true and nothing can be saved over it.
+ * If what is stored can't be opened, it is left exactly as it is: [unreadable] is true and nothing can be saved over
+ * it. It is tried again, also after you started again without it ([Kept]).
  */
 class SnippetStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("snippets", Context.MODE_PRIVATE)
+    private val kept = Kept(
+        KeptPref(context.applicationContext.getSharedPreferences("snippets", Context.MODE_PRIVATE), KEY),
+        KeystoreCrypto,
+        Snippets::encode,
+        { checkNotNull(Snippets.decode(it)) },
+    )
 
     private val _state = MutableStateFlow<Snippets?>(null)
     val state: StateFlow<Snippets?> = _state.asStateFlow()
@@ -70,15 +83,26 @@ class SnippetStore(context: Context) {
         Thread({ load() }, "snippets").start()
     }
 
+    @Synchronized
     private fun load() {
-        val raw = runCatching { prefs.getString(KEY, null) }.getOrNull()
-        if (raw == null) {
-            _state.value = Snippets()
-            return
+        val before = _state.value
+        val stuck = _unreadable.value
+        val found = kept.load()
+        var value = (if (before != null && !stuck) before else found.now) ?: Snippets()
+        for ((name, older) in found.older) {
+            val all = Snippets.merged(value, older)?.cleaned() ?: continue
+            if (!kept.save(all)) break
+            value = all
+            kept.forgetAside(name)
         }
-        val opened = runCatching { KeystoreCrypto.decrypt(raw) }.getOrNull()?.let { Snippets.decode(it) }
-        if (opened == null) _unreadable.value = true
-        _state.value = opened ?: Snippets()
+        _unreadable.value = kept.unreadable
+        _state.value = value
+    }
+
+    /** Tries again to open what couldn't be opened. Slow: off the main thread. */
+    fun reload(): Boolean {
+        if (_state.value != null && kept.anyUnreadable) load()
+        return !kept.anyUnreadable
     }
 
     /** The signature, or "" while it isn't read yet. */
@@ -92,20 +116,19 @@ class SnippetStore(context: Context) {
     fun save(next: Snippets): Boolean {
         if (_state.value == null || _unreadable.value) return false
         val clean = next.cleaned()
-        val sealed = runCatching { KeystoreCrypto.encrypt(Snippets.encode(clean)) }.getOrNull() ?: return false
-        if (!prefs.edit().putString(KEY, sealed).commit()) return false
+        if (!kept.save(clean)) return false
         _state.value = clean
         return true
     }
 
     /**
-     * Throws away stored data that can't be opened, so a new signature and new templates can be made. Only
-     * ever called after you said so on the screen that explains it. Does nothing when the data can be read.
+     * Sets stored data aside that can't be opened (it isn't deleted), so a new signature and new templates can be
+     * made. Only ever called after you said so on the screen that explains it. Does nothing when the data can be read.
      */
     @Synchronized
     fun startOver() {
         if (!_unreadable.value) return
-        if (!prefs.edit().remove(KEY).commit()) return
+        if (!kept.startOver()) return
         _state.value = Snippets()
         _unreadable.value = false
     }

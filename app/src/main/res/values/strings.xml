@@ -672,10 +672,10 @@
     <string name="snippets_subtitle">A line under your texts, and ready-made replies</string>
     <string name="snippets_save_failed">Couldn\'t save that. Try again</string>
     <string name="snippets_unreadable">Can\'t open your signature and templates</string>
-    <string name="snippets_unreadable_body">They are stored encrypted and the key in this phone can\'t open them (this happens after moving to another phone). They are left as they are. You can start again with an empty list, which deletes them.</string>
+    <string name="snippets_unreadable_body">They are stored encrypted and the phone\'s secure storage doesn\'t give the key. They are left as they are, and TextCtrl keeps trying. You can start again with an empty list; the old one is kept and joins it if it ever opens again. An app update can\'t open it without the key.</string>
     <string name="snippets_start_over">Start again</string>
-    <string name="snippets_start_over_title">Delete the stored signature and templates?</string>
-    <string name="snippets_start_over_body">They can\'t be opened on this phone. Starting again deletes them for good.</string>
+    <string name="snippets_start_over_title">Start again with an empty list?</string>
+    <string name="snippets_start_over_body">The signature and templates that can\'t be opened are kept on this phone, but TextCtrl can only show them if the key works again.</string>
     <string name="signature_title">Signature</string>
     <string name="signature_footer">Your signature is added on a new line under every text you send from a chat, also scheduled ones. It isn\'t added to replies from a notification or to reactions, and it counts towards the length of the text.</string>
     <string name="signature_none">No signature</string>
@@ -722,4 +722,20 @@
     <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
     <string name="island_reduce_transparency">Reduce transparency</string>
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
+
+    <!-- Something saved can't be opened -->
+    <string name="schedule_not_saved">This message isn\'t scheduled: it couldn\'t be saved. It\'s back in the text field.</string>
+    <string name="scheduled_missed">Not sent · %1$s</string>
+    <string name="scheduled_not_sent">Not sent</string>
+    <string name="scheduled_missed_body">Its time passed while TextCtrl couldn\'t open it. It isn\'t sent by itself any more.</string>
+    <string name="scheduled_unreadable">Scheduled messages can\'t be opened</string>
+    <string name="scheduled_unreadable_body">They are not sent. The phone\'s secure storage doesn\'t give the key. Nothing was deleted, and TextCtrl keeps trying. Send what can\'t wait yourself. New messages work as usual.</string>
+    <string name="filters_unreadable">Your filters can\'t be opened</string>
+    <string name="filters_unreadable_body">They don\'t work now, so unwanted messages can come in. The phone\'s secure storage doesn\'t give the key. Nothing was deleted, and TextCtrl keeps trying. You can add new filters; an export only has those.</string>
+    <string name="hidden_unreadable">It can\'t be told which chats you hid</string>
+    <string name="hidden_unreadable_body">The phone\'s secure storage doesn\'t give the key to that list. Nothing was deleted. If you show all chats, the hidden ones are among them, also in search and notifications, until the list opens again. You can hide them again.</string>
+    <string name="hidden_unreadable_show">Show all chats</string>
+    <string name="unreadable_retry">Try again</string>
+    <string name="unreadable_still">Still can\'t be opened</string>
+    <string name="unreadable_dismiss">Don\'t show this in Chats</string>
 </resources>

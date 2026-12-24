@@ -139,6 +139,7 @@ private fun MainScaffold() {
             is PendingAction.OpenChat -> navigator.openChatFresh(action.threadId)
             PendingAction.NewChat -> navigator.navigateNow(NewChatRoute())
             PendingAction.OpenSpam -> navigator.navigateNow(SpamRoute)
+            PendingAction.OpenScheduled -> navigator.navigateNow(ScheduledRoute)
             is PendingAction.Compose -> {
                 c.composeDraft.value = action
                 if (action.recipients.isEmpty()) {

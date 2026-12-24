@@ -125,7 +125,7 @@ fun StarredScreen() {
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.starred_title))
         val list = rows
-        when {
+        com.vknxworks.textctrl.ui.components.HiddenGate { when {
             list == null -> LoadingView()
             list.isEmpty() -> MessageView(Icons.Outlined.StarBorder, stringResource(R.string.starred_empty), stringResource(R.string.starred_empty_body))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
@@ -163,7 +163,7 @@ fun StarredScreen() {
                     }
                 }
             }
-        }
+        } }
     }
 }
 

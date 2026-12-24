@@ -8,6 +8,8 @@ import android.content.Intent
 import android.net.Uri
 import com.vknxworks.textctrl.R
 import com.vknxworks.textctrl.container
+import com.vknxworks.textctrl.data.crypto.Kept
+import com.vknxworks.textctrl.data.crypto.KeptFile
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
 import com.vknxworks.textctrl.notify.Notifier
 import com.vknxworks.textctrl.sms.Attachment
@@ -48,12 +50,17 @@ data class Scheduled(
     val subId: Int,
     /** Just sent, waiting out the undo window (rather than scheduled for later). */
     val undo: Boolean = false,
+    /** Its time passed while the list couldn't be opened: only sent when you say so. */
+    val missed: Boolean = false,
 )
 
 /**
  * Messages that go out later. They're kept encrypted with a key in the phone's secure hardware (not the
  * app lock's PIN: they must go out while the app is locked), with their attachments copied into TextCtrl's
  * private storage, and an exact alarm wakes TextCtrl to send each one, also after a restart.
+ *
+ * When the list can't be opened, nothing of it is deleted or taken for "none" ([ScheduleBook]): it is tried again, and
+ * if that doesn't help, a notification and the app say that those messages aren't sent.
  */
 class Scheduler(
     private val context: Context,
@@ -61,13 +68,29 @@ class Scheduler(
     private val messenger: Messenger,
     private val notifier: Notifier,
 ) {
-    private val file = File(context.filesDir, "scheduled.enc")
     private val filesDir = File(context.filesDir, "scheduled")
     private val json = Json { ignoreUnknownKeys = true }
     private val random = SecureRandom()
-    private val lock = Any()
+    private val prefs = context.getSharedPreferences("schedule", Context.MODE_PRIVATE)
+    private val book = ScheduleBook(
+        kept("scheduled.enc"),
+        kept("undo.enc"),
+        told = prefs.getBoolean(K_TOLD, false),
+        saveTold = { prefs.edit().putBoolean(K_TOLD, it).commit() },
+        gone = prefs.getStringSet(K_GONE, null).orEmpty().mapNotNull { it.toLongOrNull() }.toSet(),
+        saveGone = { ids -> prefs.edit().putStringSet(K_GONE, ids.map { it.toString() }.toSet()).commit() },
+    ).apply { load(System.currentTimeMillis()) }
 
-    private val _items = MutableStateFlow(read())
+    private fun kept(name: String): Kept<List<Scheduled>> {
+        val list = ListSerializer(Scheduled.serializer())
+        return Kept(KeptFile(File(context.filesDir, name)), KeystoreCrypto, { json.encodeToString(list, it) }, { json.decodeFromString(list, it) })
+    }
+
+    private val _unreadable = MutableStateFlow(book.unreadable)
+    /** Some scheduled messages can't be opened, so they aren't sent. */
+    val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
+
+    private val _items = MutableStateFlow(book.items)
     /** Everything waiting to go out, soonest first. */
     val items: StateFlow<List<Scheduled>> = _items.asStateFlow()
 
@@ -105,10 +128,22 @@ class Scheduler(
             throw e
         }
         val item = Scheduled(id, threadId, addresses, text, files, at, subId, undo)
-        synchronized(lock) {
-            _items.value = (_items.value + item).sortedBy { it.at }
-            write()
+        if (_unreadable.value) reload()
+        if (!book.add(item)) {
+            if (!undo) {
+                // Not on the list means it wouldn't go out: say so now, while the text is still there.
+                dir.deleteRecursively()
+                throw SendException(str(R.string.schedule_not_saved))
+            }
+            // It can't wait safely, so there is no undo this time.
+            try {
+                messenger.send(addresses, text, attachmentsOf(item), subId)
+            } finally {
+                dir.deleteRecursively()
+            }
+            return@withContext item
         }
+        publish()
         setAlarm(item)
         if (undo) {
             // The alarm is the backup; while TextCtrl runs, this sends it right on time.
@@ -134,7 +169,17 @@ class Scheduler(
 
     /** Sends a scheduled message now (its time came, or you tapped Send now). */
     suspend fun fire(id: Long) {
-        val item = take(id) ?: return // already sent or cancelled
+        var item = take(id)
+        if (item == null && _unreadable.value) {
+            // It may be on the list that can't be opened: a moment later it often can.
+            for (pause in listOf(1_000L, 3_000L)) {
+                delay(pause)
+                if (reload()) break
+            }
+            item = take(id)
+            if (item == null && _unreadable.value) tell()
+        }
+        if (item == null) return // already sent or cancelled
         cancelAlarm(id)
         try {
             messenger.send(item.addresses, item.text, attachmentsOf(item), item.subId)
@@ -150,22 +195,62 @@ class Scheduler(
 
     /** After a restart or update: alarms are gone, so set them again, and send what's overdue. */
     fun restore() {
-        val now = System.currentTimeMillis()
-        for (item in _items.value) {
-            if (item.at <= now) scope.launch { fire(item.id) } else setAlarm(item)
+        start(_items.value)
+        if (_unreadable.value) scope.launch(Dispatchers.IO) {
+            for (pause in FIRST_TRIES) {
+                delay(pause)
+                if (reload()) return@launch
+            }
+            tell()
+            for (pause in LATER_TRIES) {
+                delay(pause)
+                if (reload()) return@launch
+            }
         }
-        // Leftover attachment folders (from edited messages) older than a day.
+        // Leftover attachment folders (from edited messages) older than a day. Not while there are messages that can't
+        // be opened: nobody can tell which files are theirs.
         scope.launch(Dispatchers.IO) {
+            if (_unreadable.value) return@launch
+            val now = System.currentTimeMillis()
             val keep = _items.value.map { it.id.toString() }.toSet()
             filesDir.listFiles()?.filter { it.name !in keep && now - it.lastModified() > 24 * 3_600_000L }?.forEach { it.deleteRecursively() }
         }
     }
 
-    private fun take(id: Long): Scheduled? = synchronized(lock) {
-        val item = _items.value.firstOrNull { it.id == id } ?: return null
-        _items.value = _items.value - item
-        write()
-        item
+    /** Sends what is due and sets an alarm for the rest. One that was missed waits for you. */
+    private fun start(list: List<Scheduled>) {
+        val now = System.currentTimeMillis()
+        for (item in list) {
+            if (item.missed) continue
+            if (item.at <= now) scope.launch { fire(item.id) } else setAlarm(item)
+        }
+    }
+
+    private fun take(id: Long): Scheduled? = book.take(id).also { publish() }
+
+    @Synchronized
+    private fun publish() {
+        _items.value = book.items
+        _unreadable.value = book.unreadable
+    }
+
+    /** Tries again to open what couldn't be opened. True when nothing is left that can't. Slow: off the main thread. */
+    fun reload(): Boolean {
+        val fresh = synchronized(this) {
+            if (!book.unreadable) return true
+            val had = book.items.map { it.id }.toSet()
+            book.load(System.currentTimeMillis())
+            publish()
+            book.items.filter { it.id !in had }
+        }
+        start(fresh)
+        if (!_unreadable.value) notifier.cancelUnreadable()
+        return !_unreadable.value
+    }
+
+    /** Says, once, that there are messages that can't be opened and aren't sent. */
+    private fun tell() {
+        if (book.tell()) notifier.notifyUnreadable()
     }
 
     // ---------------------------------------------------------------- alarms
@@ -208,33 +293,15 @@ class Scheduler(
         }
     }
 
-    // ---------------------------------------------------------------- storage
-
-    private fun read(): List<Scheduled> = runCatching {
-        if (!file.exists()) return emptyList()
-        val plain = KeystoreCrypto.decrypt(file.readText()) ?: return emptyList()
-        json.decodeFromString(ListSerializer(Scheduled.serializer()), plain).sortedBy { it.at }
-    }.getOrDefault(emptyList())
-
-    /** Saves the schedule. A failure (the secure hardware busy, storage full) never crashes: the alarms are set either way. */
-    private fun write() {
-        runCatching {
-            val list = _items.value
-            if (list.isEmpty()) {
-                file.delete()
-                return
-            }
-            val plain = json.encodeToString(ListSerializer(Scheduled.serializer()), list)
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(KeystoreCrypto.encrypt(plain))
-            if (!tmp.renameTo(file)) tmp.delete()
-        }
-    }
-
     companion object {
         const val ACTION_FIRE = "com.vknxworks.textctrl.SCHEDULED_FIRE"
         const val ACTION_CLEANUP = "com.vknxworks.textctrl.AUTO_DELETE"
         const val EXTRA_ID = "id"
+        private const val K_TOLD = "unreadable_told"
+        /** Numbers of messages already sent or cancelled that may still be in a list that couldn't be written. */
+        private const val K_GONE = "gone"
+        private val FIRST_TRIES = listOf(1_000L, 4_000L, 15_000L)
+        private val LATER_TRIES = listOf(60_000L, 300_000L, 1_800_000L)
         private val UNSAFE_NAME = Regex("[^A-Za-z0-9._-]")
 
         /** Copies up to [max] bytes from [input] to [out]; returns how many were copied. */

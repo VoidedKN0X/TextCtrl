@@ -27,6 +27,7 @@ class TextCtrlApp : Application() {
         // Alarms don't survive a restart or an update: set the schedule and the daily clean-up again.
         container.scheduler.restore()
         container.scheduler.setDailyCleanup(true)
+        container.retryUnreadable()
         container.appScope.launch { runCatching { container.cleaner.runIfDue() } }
         // The key that encrypts drafts at rest is asked from the secure hardware here, off the main thread,
         // so a chat that opens finds it in memory. Receiving and sending never wait for it.

@@ -70,6 +70,12 @@ fun shortTime(context: Context, millis: Long): String {
     }
 }
 
+/** The day and the time of a message that is still to be sent; only the time when that is today. */
+fun dayAndTime(context: Context, millis: Long, between: String = " "): String {
+    val time = clockTime(context, millis)
+    return if (DateUtils.isToday(millis)) time else shortTime(context, millis) + between + time
+}
+
 /** The day heading above messages: "Today", "Yesterday", "Tuesday 12 March". */
 fun dayHeading(context: Context, millis: Long): String = when {
     DateUtils.isToday(millis) -> context.getString(R.string.today)

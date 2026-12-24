@@ -4,6 +4,26 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.6 (2026-12-24)
+
+A safety release. After a system update, some phones no longer give apps the keys they keep in the phone's separate security chip. TextCtrl could then delete what it couldn't open. If you have scheduled messages, filters, hidden chats or templates, install this version before you do anything else in TextCtrl.
+
+Checked on a test phone (Galaxy S9, Android 16) with test builds of 0.18.5 and this version and made-up messages (nothing was really sent): the update keeps scheduled messages, filters, hidden chats and templates, also when the app is closed by force in the middle of moving them to the new key; with a key that doesn't work, nothing is deleted or overwritten, new ones can be added, and everything is together again once the key works; an ordinary message still goes out, once. That phone has no separate security chip, so the fault itself was imitated.
+
+### Fixed
+- **Scheduled messages are no longer deleted when they can't be opened.** Before, sending any message in that state wrote a new, empty list over them. Now they stay on the phone, TextCtrl keeps trying, and it tells you in a notification and in Chats that they aren't being sent.
+- **Filters, hidden chats and templates that can't be opened are kept too**, and new ones are saved beside them. If the key ever works again, the old and the new ones are put together.
+- **A scheduled message whose time passed while it couldn't be opened is not sent late by itself.** It shows as "Not sent" in the chat, so you decide.
+- **When TextCtrl can't tell which chats you hid, it says so instead of showing them all.** You can still choose to show all chats, after your phone's own screen lock if it has one. Until then, notifications don't show who wrote or what.
+- A message scheduled for today no longer shows its time twice.
+
+### Changed
+- What can still be opened moves by itself to a new key that isn't in the separate security chip, so another system update can't lock it the same way.
+
+### Good to know
+- What was encrypted with a key the phone really lost can't be recovered by any version of TextCtrl. It is kept in case the key comes back.
+- The app lock isn't changed yet. If your PIN is refused since a system update, this version doesn't solve that; the next one is meant to.
+
 ## v0.18.5 (2026-12-23)
 
 Checked before this release was published: on a Samsung Galaxy S9 without a screen lock, as the phone's SMS app: "Forgot PIN?" for the app lock and for the hidden chats, the largest text, erasing everything and starting again; and the update from 0.18.4 with both PINs and a template, which all stay. Not tried: the link with a phone's screen lock (it only has automatic tests), and a reset or update with chats actually hidden.

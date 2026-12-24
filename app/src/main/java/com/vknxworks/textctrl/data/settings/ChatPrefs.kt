@@ -2,6 +2,9 @@ package com.vknxworks.textctrl.data.settings
 
 import android.content.Context
 import com.vknxworks.textctrl.data.crypto.DataKeyStore
+import com.vknxworks.textctrl.data.crypto.Kept
+import com.vknxworks.textctrl.data.crypto.SaveLater
+import com.vknxworks.textctrl.data.crypto.KeptPref
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
 import com.vknxworks.textctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.textctrl.data.lock.LockVault
@@ -71,9 +74,30 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     private val hiddenFlow = _hidden.asStateFlow()
     private val hiddenLock = Any()
     @Volatile private var hiddenLoaded = false
+    private val hiddenKept = Kept<Set<Long>>(
+        KeptPref(prefs, K_HIDDEN),
+        KeystoreCrypto,
+        { it.joinToString(",") },
+        { text -> text.split(',').filter { it.isNotEmpty() }.map { it.toLong() }.toSet() },
+    )
+
+    /** Something in memory isn't saved yet. */
+    private var hiddenUnsaved = false
+    private val hiddenLater = SaveLater { reloadHidden() }
+
+    private val _hiddenUnreadable = MutableStateFlow(false)
+    /**
+     * It can't be told which chats you hid (or not all of them), and you didn't choose to see every chat anyway
+     * ([showAllChats]). Until then the lists stay closed and notifications show no names.
+     */
+    val hiddenUnknown: StateFlow<Boolean>
+        get() {
+            ensureHidden()
+            return _hiddenUnreadable.asStateFlow()
+        }
 
     init {
-        if (prefs.contains(K_HIDDEN)) {
+        if (prefs.all.keys.any { it.startsWith(K_HIDDEN) }) {
             Thread({ runCatching { ensureHidden() } }, "hidden-chats").start()
         } else {
             hiddenLoaded = true
@@ -84,9 +108,56 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         if (hiddenLoaded) return
         synchronized(hiddenLock) {
             if (!hiddenLoaded) {
-                _hidden.value = readHidden()
+                loadHidden()
                 hiddenLoaded = true
             }
+        }
+    }
+
+    private fun loadHidden() {
+        // Read in full before: what is in memory is newer than what is saved (a chat you unhid since stays unhidden).
+        val known = hiddenLoaded && !hiddenKept.unreadable
+        val found = hiddenKept.load()
+        val before = _hidden.value
+        // Both together: a chat you hid before and one you hid since are both hidden.
+        val all = before + (if (known) emptySet() else found.now.orEmpty()) + found.older.values.flatten()
+        if ((found.older.isNotEmpty() || hiddenUnsaved) && hiddenKept.save(all)) {
+            hiddenUnsaved = false
+            found.older.keys.forEach { hiddenKept.forgetAside(it) }
+        }
+        _hidden.value = all
+        tellHidden()
+    }
+
+    private fun tellHidden() {
+        val stuck = hiddenKept.anyUnreadable
+        if (!stuck && prefs.contains(K_SHOW_ALL)) prefs.edit().remove(K_SHOW_ALL).apply()
+        _hiddenUnreadable.value = stuck && !prefs.getBoolean(K_SHOW_ALL, false)
+    }
+
+    /** Tries again to open what couldn't be opened. True when nothing is left that can't. Slow: off the main thread. */
+    fun reloadHidden(): Boolean {
+        ensureHidden()
+        synchronized(hiddenLock) {
+            if (hiddenKept.anyUnreadable || hiddenUnsaved) loadHidden()
+            return !hiddenKept.anyUnreadable && !hiddenUnsaved
+        }
+    }
+
+    /** You chose to see every chat although it can't be told which ones you hid. What is saved stays as it is. */
+    fun showAllChats() {
+        prefs.edit().putBoolean(K_SHOW_ALL, true).apply()
+        _hiddenUnreadable.value = false
+    }
+
+    /** Every hidden chat goes back to Chats ("Stop hiding chats", or their forgotten PIN), also what can't be opened. */
+    fun unhideAll() {
+        ensureHidden()
+        synchronized(hiddenLock) {
+            hiddenKept.wipe()
+            hiddenUnsaved = false
+            _hidden.value = emptySet()
+            tellHidden()
         }
     }
 
@@ -180,20 +251,21 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
 
     fun setHidden(threadId: Long, on: Boolean) {
         ensureHidden()
-        val next = if (on) _hidden.value + threadId else _hidden.value - threadId
-        if (next == _hidden.value) return
-        _hidden.value = next
-        prefs.edit().putString(K_HIDDEN, KeystoreCrypto.encrypt(next.joinToString(","))).apply()
+        synchronized(hiddenLock) {
+            val next = if (on) _hidden.value + threadId else _hidden.value - threadId
+            if (next == _hidden.value) return
+            _hidden.value = next
+            // An empty set is written too: "none", which is something else than nothing there.
+            hiddenUnsaved = !hiddenKept.save(next)
+            if (hiddenUnsaved) hiddenLater.start()
+            tellHidden()
+        }
     }
 
+    /** Whether this chat is hidden, or may be ([hiddenUnknown]). */
     fun isHidden(threadId: Long): Boolean {
         ensureHidden()
-        return threadId in _hidden.value
-    }
-
-    private fun readHidden(): Set<Long> {
-        val raw = prefs.getString(K_HIDDEN, null) ?: return emptySet()
-        return KeystoreCrypto.decrypt(raw).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.toSet()
+        return threadId in _hidden.value || _hiddenUnreadable.value
     }
 
     /** [mode] null: follow Settings. */
@@ -337,6 +409,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         const val K_DRAFTS = "draft_ids"
         const val DATA_KEY_ALIAS = "textctrl_data_at_rest"
         const val K_HIDDEN = "hidden_enc"
+        const val K_SHOW_ALL = "show_all_chats"
         const val K_AUTO_DELETE = "auto_delete"
         const val K_BUBBLE_COLORS = "bubble_colors"
         const val K_STARRED = "starred"

@@ -1,5 +1,7 @@
 package com.vknxworks.textctrl.ui.settings
 
+import com.vknxworks.textctrl.ui.components.HiddenGate
+import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,7 +79,7 @@ fun SpamScreen() {
         ScreenTopBar(stringResource(R.string.spam_title)) {
             IconButton(onClick = { nav.navigate(FiltersRoute) }) { Icon(Icons.Outlined.FilterAlt, stringResource(R.string.filters_title)) }
         }
-        SpamChatList()
+        HiddenGate { SpamChatList() }
     }
 }
 
@@ -99,6 +101,7 @@ fun FiltersScreen() {
     val skipContacts by c.filters.skipContacts.collectAsStateWithLifecycle()
     val notifySummary by c.filters.notifySummary.collectAsStateWithLifecycle()
     val blocked by c.filters.blockedCount.collectAsStateWithLifecycle()
+    val unreadable by c.filters.unreadable.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<FilterRule?>(null) }
     var adding by remember { mutableStateOf(false) }
     var exportCsv by remember { mutableStateOf(false) }
@@ -132,6 +135,7 @@ fun FiltersScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
+            if (unreadable) UnreadableNotice(stringResource(R.string.filters_unreadable), stringResource(R.string.filters_unreadable_body))
             Group {
                 GroupSwitch(
                     stringResource(R.string.filters_skip_contacts),

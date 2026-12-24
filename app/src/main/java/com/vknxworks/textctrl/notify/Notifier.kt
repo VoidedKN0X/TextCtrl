@@ -230,6 +230,34 @@ class Notifier(
         runCatching { nm.notify(TAG_FAILED, threadId.toInt(), n) }
     }
 
+    /** Scheduled messages can't be opened, so they aren't sent. Says nothing about what or who. */
+    @SuppressLint("MissingPermission") // POST_NOTIFICATIONS is checked by [allowed]
+    fun notifyUnreadable() {
+        if (!allowed) return
+        val open = PendingIntent.getActivity(
+            context, REQUEST_OPEN_SCHEDULED,
+            Intent(context, MainActivity::class.java)
+                .setAction(MainActivity.ACTION_OPEN_SCHEDULED)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val text = str(R.string.scheduled_unreadable_body)
+        val n = NotificationCompat.Builder(context, CHANNEL_FAILED)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.notify_accent))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setContentTitle(str(R.string.scheduled_unreadable))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .build()
+        runCatching { nm.notify(TAG_UNREADABLE, 0, n) }
+    }
+
+    fun cancelUnreadable() = nm.cancel(TAG_UNREADABLE, 0)
+
     // ---------------------------------------------------------------- per-chat sound
 
     private fun chatChannelId(threadId: Long) = "chat_$threadId"
@@ -395,5 +423,7 @@ class Notifier(
         private const val TAG_FILTERED = "filtered"
         /** PendingIntent request code of the summary; chat notifications use thread ids (never negative). */
         private const val REQUEST_OPEN_SPAM = -2
+        private const val REQUEST_OPEN_SCHEDULED = -3
+        private const val TAG_UNREADABLE = "unreadable"
     }
 }

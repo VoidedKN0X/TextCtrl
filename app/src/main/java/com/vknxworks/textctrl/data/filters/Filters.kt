@@ -3,6 +3,9 @@ package com.vknxworks.textctrl.data.filters
 import android.content.Context
 import androidx.annotation.StringRes
 import com.vknxworks.textctrl.R
+import com.vknxworks.textctrl.data.crypto.Kept
+import com.vknxworks.textctrl.data.crypto.SaveLater
+import com.vknxworks.textctrl.data.crypto.KeptFile
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
 import com.vknxworks.textctrl.data.settings.ChatPrefs
 import com.vknxworks.textctrl.sms.Blocklist
@@ -59,7 +62,7 @@ data class FilterRule(
 )
 
 @Serializable
-private data class FilterFile(
+internal data class FilterFile(
     val rules: List<FilterRule> = emptyList(),
     val skipContacts: Boolean = true,
     /** Senders put on the block list by Block rules (before 0.7.0: messages thrown away). */
@@ -78,6 +81,9 @@ data class ImportResult(val rules: Int, val blocked: Int, val skipped: Int)
  * any notification. Everything is worked out on the phone: there's no spam database or online service
  * (TextCtrl has no internet access). The rules are stored encrypted with a key in the phone's secure
  * hardware, because they must work while the app is locked. The matching itself is in [RuleMatcher].
+ *
+ * Rules that can't be opened are kept and tried again ([Kept]), and [unreadable] says so: they don't work meanwhile.
+ * New rules can be made; the old ones join them once they open.
  */
 class Filters(
     context: Context,
@@ -86,13 +92,27 @@ class Filters(
     private val chats: ChatPrefs,
     private val blocklist: Blocklist,
 ) {
-    private val file = File(context.filesDir, "filters.enc")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val random = SecureRandom()
     private val lock = Any()
     private val regex = SafeRegex()
 
-    private val _state = MutableStateFlow(read())
+    private val kept = Kept(
+        KeptFile(File(context.filesDir, "filters.enc")),
+        KeystoreCrypto,
+        { json.encodeToString(FilterFile.serializer(), it) },
+        { json.decodeFromString(FilterFile.serializer(), it) },
+    )
+
+    /** Something in memory isn't in the file yet. */
+    private var unsaved = false
+    private val later = SaveLater { reload() }
+
+    private val _state = MutableStateFlow(load(null))
+
+    private val _unreadable = MutableStateFlow(kept.anyUnreadable)
+    /** There are rules that can't be opened, so they don't work. */
+    val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
     private val _rules = MutableStateFlow(_state.value.rules)
     val rules: StateFlow<List<FilterRule>> = _rules.asStateFlow()
@@ -141,14 +161,20 @@ class Filters(
 
     private fun save(transform: (FilterFile) -> FilterFile) {
         synchronized(lock) {
-            val next = transform(_state.value)
-            _state.value = next
-            _rules.value = next.rules
-            _skipContacts.value = next.skipContacts
-            _blockedCount.value = next.blockedCount
-            _notifySummary.value = next.notifySummary
-            write()
+            show(transform(_state.value))
+            // A failure keeps them in memory, never crashes, and is made up for later.
+            unsaved = !kept.save(_state.value)
+            if (unsaved) later.start()
+            _unreadable.value = kept.anyUnreadable
         }
+    }
+
+    private fun show(next: FilterFile) {
+        _state.value = next
+        _rules.value = next.rules
+        _skipContacts.value = next.skipContacts
+        _blockedCount.value = next.blockedCount
+        _notifySummary.value = next.notifySummary
     }
 
     /**
@@ -208,19 +234,41 @@ class Filters(
 
     // ---------------------------------------------------------------- storage
 
-    private fun read(): FilterFile = runCatching {
-        if (!file.exists()) return FilterFile()
-        val plain = KeystoreCrypto.decrypt(file.readText()) ?: return FilterFile()
-        json.decodeFromString(FilterFile.serializer(), plain)
-    }.getOrDefault(FilterFile())
-
-    /** Saves the rules. A failure (for example the secure hardware being busy) keeps them in memory and never crashes. */
-    private fun write() {
-        runCatching {
-            val plain = json.encodeToString(FilterFile.serializer(), _state.value)
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(KeystoreCrypto.encrypt(plain))
-            if (!tmp.renameTo(file)) tmp.delete()
+    /** Tries again to open what couldn't be opened. True when nothing is left that can't. Slow: off the main thread. */
+    fun reload(): Boolean = synchronized(lock) {
+        if (kept.anyUnreadable || unsaved) {
+            regex.reset()
+            show(load(_state.value))
+            _unreadable.value = kept.anyUnreadable
         }
+        !kept.anyUnreadable && !unsaved
     }
+
+    /** What is saved, with [current] (made while the rest couldn't be opened) and what was set aside and opens again. */
+    private fun load(current: FilterFile?): FilterFile {
+        val stuck = current != null && kept.unreadable
+        val found = kept.load()
+        // Read in full before: what is in memory is newer than the file.
+        val base = when {
+            current == null -> found.now ?: FilterFile()
+            stuck -> found.now?.let { merged(it, current) } ?: current
+            else -> current
+        }
+        val all = found.older.values.fold(base, ::merged)
+        if (found.older.isEmpty() && !unsaved) return all
+        val ok = kept.save(all)
+        if (ok) found.older.keys.forEach { kept.forgetAside(it) }
+        unsaved = unsaved && !ok
+        return all
+    }
+}
+
+/** [now] with the rules of [older] that it doesn't have. The other settings are those of [now]. */
+internal fun merged(now: FilterFile, older: FilterFile): FilterFile {
+    val have = now.rules.map { Triple(it.kind, it.pattern, it.action) }.toSet()
+    return now.copy(
+        rules = now.rules + older.rules.filter { Triple(it.kind, it.pattern, it.action) !in have },
+        blockedCount = now.blockedCount + older.blockedCount,
+        unseenFiltered = now.unseenFiltered + older.unseenFiltered,
+    )
 }

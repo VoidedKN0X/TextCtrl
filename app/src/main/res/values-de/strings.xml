@@ -671,10 +671,10 @@
     <string name="snippets_subtitle">Eine Zeile unter deinen SMS und fertige Antworten</string>
     <string name="snippets_save_failed">Konnte nicht gespeichert werden. Versuche es erneut</string>
     <string name="snippets_unreadable">Signatur und Vorlagen können nicht geöffnet werden</string>
-    <string name="snippets_unreadable_body">Sie sind verschlüsselt gespeichert, und der Schlüssel auf diesem Smartphone kann sie nicht öffnen (das passiert nach einem Umzug auf ein anderes Smartphone). Sie bleiben, wie sie sind. Du kannst mit einer leeren Liste neu anfangen, was sie löscht.</string>
+    <string name="snippets_unreadable_body">Sie sind verschlüsselt gespeichert, und der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Sie bleiben, wie sie sind, und TextCtrl versucht es weiter. Du kannst mit einer leeren Liste neu beginnen; die alte bleibt erhalten und kommt dazu, falls sie sich je wieder öffnen lässt. Ohne den Schlüssel kann auch ein App-Update sie nicht öffnen.</string>
     <string name="snippets_start_over">Neu anfangen</string>
-    <string name="snippets_start_over_title">Gespeicherte Signatur und Vorlagen löschen?</string>
-    <string name="snippets_start_over_body">Sie können auf diesem Smartphone nicht geöffnet werden. Neu anfangen löscht sie endgültig.</string>
+    <string name="snippets_start_over_title">Mit einer leeren Liste neu beginnen?</string>
+    <string name="snippets_start_over_body">Die Signatur und Vorlagen, die sich nicht öffnen lassen, bleiben auf diesem Smartphone, aber TextCtrl kann sie nur zeigen, wenn der Schlüssel wieder funktioniert.</string>
     <string name="signature_title">Signatur</string>
     <string name="signature_footer">Deine Signatur wird in einer neuen Zeile unter jede SMS gesetzt, die du aus einem Chat sendest, auch unter geplante. Sie wird nicht an Antworten aus einer Benachrichtigung oder an Reaktionen angehängt und zählt zur Länge der SMS.</string>
     <string name="signature_none">Keine Signatur</string>
@@ -721,4 +721,20 @@
     <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
     <string name="island_reduce_transparency">Transparenz reduzieren</string>
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
+
+    <!-- Something saved can't be opened -->
+    <string name="schedule_not_saved">Diese Nachricht ist nicht geplant: Sie konnte nicht gespeichert werden. Sie steht wieder im Textfeld.</string>
+    <string name="scheduled_missed">Nicht gesendet · %1$s</string>
+    <string name="scheduled_not_sent">Nicht gesendet</string>
+    <string name="scheduled_missed_body">Die Zeit ist verstrichen, während TextCtrl sie nicht öffnen konnte. Sie wird nicht mehr von selbst gesendet.</string>
+    <string name="scheduled_unreadable">Geplante Nachrichten lassen sich nicht öffnen</string>
+    <string name="scheduled_unreadable_body">Sie werden nicht gesendet. Der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Nichts wurde gelöscht, und TextCtrl versucht es weiter. Sende selbst, was nicht warten kann. Neue Nachrichten funktionieren wie gewohnt.</string>
+    <string name="filters_unreadable">Deine Filter lassen sich nicht öffnen</string>
+    <string name="filters_unreadable_body">Sie wirken gerade nicht, unerwünschte Nachrichten können also ankommen. Der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Nichts wurde gelöscht, und TextCtrl versucht es weiter. Du kannst neue Filter anlegen; ein Export enthält nur diese.</string>
+    <string name="hidden_unreadable">Es lässt sich nicht feststellen, welche Chats du verborgen hast</string>
+    <string name="hidden_unreadable_body">Der sichere Speicher des Smartphones gibt den Schlüssel zu dieser Liste nicht heraus. Nichts wurde gelöscht. Wenn du alle Chats zeigst, sind die verborgenen dabei, auch in der Suche und in Benachrichtigungen, bis sich die Liste wieder öffnen lässt. Du kannst sie erneut verbergen.</string>
+    <string name="hidden_unreadable_show">Alle Chats zeigen</string>
+    <string name="unreadable_retry">Erneut versuchen</string>
+    <string name="unreadable_still">Lässt sich immer noch nicht öffnen</string>
+    <string name="unreadable_dismiss">Nicht bei Chats zeigen</string>
 </resources>

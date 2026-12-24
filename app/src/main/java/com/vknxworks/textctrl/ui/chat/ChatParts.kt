@@ -99,6 +99,7 @@ import com.vknxworks.textctrl.ui.theme.CtrlColors
 import com.vknxworks.textctrl.ui.theme.CtrlType
 import com.vknxworks.textctrl.ui.components.avatarColor
 import com.vknxworks.textctrl.ui.components.clockTime
+import com.vknxworks.textctrl.ui.components.dayAndTime
 import com.vknxworks.textctrl.ui.components.dayHeading
 import com.vknxworks.textctrl.ui.components.fileSize
 import com.vknxworks.textctrl.ui.components.fullTime
@@ -509,7 +510,13 @@ fun PendingBubble(item: Scheduled, now: Long, textStyle: TextStyle, onClick: () 
         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Schedule, null, Modifier.size(14.dp), tint = cs.primary)
             Spacer(Modifier.width(4.dp))
-            if (item.undo) {
+            if (item.missed) {
+                Text(
+                    stringResource(R.string.scheduled_missed, dayAndTime(context, item.at)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = cs.error,
+                )
+            } else if (item.undo) {
                 val left = ((item.at - now + 999) / 1000).coerceAtLeast(0)
                 Text(stringResource(R.string.undo_sending_in, left.toInt()), style = MaterialTheme.typography.labelSmall, color = cs.primary)
                 Spacer(Modifier.width(8.dp))
@@ -521,7 +528,7 @@ fun PendingBubble(item: Scheduled, now: Long, textStyle: TextStyle, onClick: () 
                 )
             } else {
                 Text(
-                    stringResource(R.string.scheduled_for, shortTime(context, item.at) + " " + clockTime(context, item.at)),
+                    stringResource(R.string.scheduled_for, dayAndTime(context, item.at)),
                     style = MaterialTheme.typography.labelSmall,
                     color = cs.primary,
                 )
@@ -725,7 +732,7 @@ fun ScheduleSheet(onPick: (Long) -> Unit, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.size(8.dp))
             options.forEach { t ->
-                ActionItem(Icons.Outlined.Schedule, shortTime(context, t) + "  " + clockTime(context, t)) { onPick(t) }
+                ActionItem(Icons.Outlined.Schedule, dayAndTime(context, t, "  ")) { onPick(t) }
             }
             ActionItem(Icons.Outlined.Schedule, stringResource(R.string.schedule_pick)) { picking = true }
             Spacer(Modifier.size(24.dp))

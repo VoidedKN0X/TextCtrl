@@ -1,4 +1,6 @@
 package com.vknxworks.textctrl.ui.settings
+import com.vknxworks.textctrl.ui.components.HiddenGate
+import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -90,7 +92,7 @@ import com.vknxworks.textctrl.ui.components.ScreenTopBar
 import com.vknxworks.textctrl.ui.components.SecureScreen
 import com.vknxworks.textctrl.ui.components.SheetAction
 import com.vknxworks.textctrl.ui.components.ShieldScreen
-import com.vknxworks.textctrl.ui.components.clockTime
+import com.vknxworks.textctrl.ui.components.dayAndTime
 import com.vknxworks.textctrl.ui.components.ctrlFieldColors
 import com.vknxworks.textctrl.ui.components.runTask
 import com.vknxworks.textctrl.ui.components.shortTime
@@ -292,7 +294,7 @@ fun HiddenChatsScreen() {
             onDismiss = { stopping = false },
         ) {
             stopping = false
-            c.chats.hidden.value.forEach { c.chats.setHidden(it, false) }
+            c.chats.unhideAll()
             vault.disable()
             c.closeHidden()
             nav.back()
@@ -326,7 +328,8 @@ fun ScheduledScreen() {
     val nav = LocalNavigator.current
     val all by c.scheduler.items.collectAsStateWithLifecycle()
     val hidden by c.chats.hidden.collectAsStateWithLifecycle()
-    val items = all.filter { !it.undo && (it.threadId !in hidden || c.hiddenOpen) }
+    val unreadable by c.scheduler.unreadable.collectAsStateWithLifecycle()
+    val items = all.filter { (!it.undo || it.missed) && (it.threadId !in hidden || c.hiddenOpen) }
     val contactChanges by c.contacts.changes.collectAsStateWithLifecycle()
     val names by produceState(emptyMap<Long, String>(), items.map { it.threadId }.toSet(), contactChanges) {
         value = withContext(Dispatchers.IO) { items.associate { it.threadId to it.addresses.joinToString(", ") { a -> c.contacts.displayName(a) } } }
@@ -335,9 +338,10 @@ fun ScheduledScreen() {
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.scheduled_list_title))
+        if (unreadable) UnreadableNotice(stringResource(R.string.scheduled_unreadable), stringResource(R.string.scheduled_unreadable_body))
         if (items.isEmpty()) {
-            MessageView(Icons.Outlined.Schedule, stringResource(R.string.scheduled_empty), stringResource(R.string.scheduled_empty_body))
-        } else {
+            if (!unreadable) MessageView(Icons.Outlined.Schedule, stringResource(R.string.scheduled_empty), stringResource(R.string.scheduled_empty_body))
+        } else HiddenGate {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
                 itemsIndexed(items, key = { _, row -> row.id }) { index, item ->
                     Row(
@@ -358,9 +362,9 @@ fun ScheduledScreen() {
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            (shortTime(context, item.at) + "\n" + clockTime(context, item.at)).uppercase(),
+                            ((if (item.missed) stringResource(R.string.scheduled_not_sent) + "\n" else "") + dayAndTime(context, item.at, "\n")).uppercase(),
                             style = CtrlType.Status,
-                            color = CtrlColors.AccentText,
+                            color = if (item.missed) CtrlColors.Error else CtrlColors.AccentText,
                             textAlign = TextAlign.End,
                         )
                     }

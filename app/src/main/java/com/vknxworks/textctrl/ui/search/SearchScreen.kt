@@ -75,6 +75,19 @@ private data class Found(val hit: SearchHit, val name: String)
 /** The Search tab: finds texts and picture messages on this phone by their words. */
 @Composable
 fun SearchScreen() {
+    val unknown by LocalContext.current.container.chats.hiddenUnknown.collectAsStateWithLifecycle()
+    if (unknown) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            TabTitle(stringResource(R.string.tab_search))
+            com.vknxworks.textctrl.ui.components.HiddenGate { }
+        }
+    } else {
+        SearchContent()
+    }
+}
+
+@Composable
+private fun SearchContent() {
     val context = LocalContext.current
     val c = context.container
     val nav = LocalNavigator.current

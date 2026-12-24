@@ -671,10 +671,10 @@
     <string name="snippets_subtitle">Une ligne sous vos SMS, et des réponses toutes faites</string>
     <string name="snippets_save_failed">Impossible d\'enregistrer. Réessayez</string>
     <string name="snippets_unreadable">Impossible d\'ouvrir votre signature et vos modèles</string>
-    <string name="snippets_unreadable_body">Ils sont stockés chiffrés et la clé de ce téléphone ne peut pas les ouvrir (cela arrive après un passage à un autre téléphone). Ils sont laissés tels quels. Vous pouvez repartir d\'une liste vide, ce qui les supprime.</string>
+    <string name="snippets_unreadable_body">Ils sont stockés chiffrés et le stockage sécurisé du téléphone ne donne pas la clé. Ils restent tels quels et TextCtrl continue d\'essayer. Vous pouvez recommencer avec une liste vide ; l\'ancienne est conservée et s\'y ajoutera si elle s\'ouvre un jour. Sans la clé, une mise à jour de l\'appli ne peut pas l\'ouvrir.</string>
     <string name="snippets_start_over">Recommencer</string>
-    <string name="snippets_start_over_title">Supprimer la signature et les modèles stockés ?</string>
-    <string name="snippets_start_over_body">Ils ne peuvent pas être ouverts sur ce téléphone. Recommencer les supprime définitivement.</string>
+    <string name="snippets_start_over_title">Recommencer avec une liste vide ?</string>
+    <string name="snippets_start_over_body">La signature et les modèles impossibles à ouvrir restent sur ce téléphone, mais TextCtrl ne pourra les afficher que si la clé fonctionne de nouveau.</string>
     <string name="signature_title">Signature</string>
     <string name="signature_footer">Votre signature est ajoutée sur une nouvelle ligne sous chaque SMS envoyé depuis une discussion, y compris les SMS programmés. Elle n\'est pas ajoutée aux réponses depuis une notification ni aux réactions, et elle compte dans la longueur du SMS.</string>
     <string name="signature_none">Pas de signature</string>
@@ -721,4 +721,20 @@
     <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
     <string name="island_reduce_transparency">Réduire la transparence</string>
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
+
+    <!-- Something saved can't be opened -->
+    <string name="schedule_not_saved">Ce message n\'est pas programmé : il n\'a pas pu être enregistré. Il est de nouveau dans le champ de texte.</string>
+    <string name="scheduled_missed">Non envoyé · %1$s</string>
+    <string name="scheduled_not_sent">Non envoyé</string>
+    <string name="scheduled_missed_body">Son heure est passée pendant que TextCtrl ne pouvait pas l\'ouvrir. Il ne partira plus tout seul.</string>
+    <string name="scheduled_unreadable">Impossible d\'ouvrir les messages programmés</string>
+    <string name="scheduled_unreadable_body">Ils ne sont pas envoyés. Le stockage sécurisé du téléphone ne donne pas la clé. Rien n\'a été supprimé et TextCtrl continue d\'essayer. Envoyez vous-même ce qui ne peut pas attendre. Les nouveaux messages fonctionnent normalement.</string>
+    <string name="filters_unreadable">Impossible d\'ouvrir vos filtres</string>
+    <string name="filters_unreadable_body">Ils ne fonctionnent pas pour l\'instant : des messages indésirables peuvent arriver. Le stockage sécurisé du téléphone ne donne pas la clé. Rien n\'a été supprimé et TextCtrl continue d\'essayer. Vous pouvez ajouter de nouveaux filtres ; un export ne contient que ceux-là.</string>
+    <string name="hidden_unreadable">Impossible de savoir quelles discussions vous avez masquées</string>
+    <string name="hidden_unreadable_body">Le stockage sécurisé du téléphone ne donne pas la clé de cette liste. Rien n\'a été supprimé. Si vous affichez toutes les discussions, celles qui sont masquées en font partie, aussi dans la recherche et les notifications, jusqu\'à ce que la liste s\'ouvre de nouveau. Vous pouvez les masquer de nouveau.</string>
+    <string name="hidden_unreadable_show">Afficher toutes les discussions</string>
+    <string name="unreadable_retry">Réessayer</string>
+    <string name="unreadable_still">Toujours impossible à ouvrir</string>
+    <string name="unreadable_dismiss">Ne pas afficher dans Discussions</string>
 </resources>

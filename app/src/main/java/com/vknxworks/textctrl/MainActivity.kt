@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
             ACTION_OPEN_CHAT -> intent.getLongExtra(EXTRA_THREAD_ID, -1L).takeIf { it >= 0 }?.let { PendingAction.OpenChat(it) }
             ACTION_NEW_CHAT -> PendingAction.NewChat
             ACTION_OPEN_SPAM -> PendingAction.OpenSpam
+            ACTION_OPEN_SCHEDULED -> PendingAction.OpenScheduled
             Intent.ACTION_SENDTO, Intent.ACTION_VIEW -> {
                 val uri = intent.data?.takeIf { it.scheme in SMS_SCHEMES }
                 if (uri == null) {
@@ -135,6 +136,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_NEW_CHAT = "com.vknxworks.textctrl.NEW_CHAT"
         /** From TextCtrl's own summary notification only (explicit intent); opens the Spam folder. */
         const val ACTION_OPEN_SPAM = "com.vknxworks.textctrl.OPEN_SPAM"
+        /** From TextCtrl's own notification only (explicit intent); opens the scheduled messages. */
+        const val ACTION_OPEN_SCHEDULED = "com.vknxworks.textctrl.OPEN_SCHEDULED"
         const val EXTRA_THREAD_ID = "thread_id"
         private val SMS_SCHEMES = setOf("sms", "smsto", "mms", "mmsto")
 

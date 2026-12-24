@@ -69,6 +69,7 @@
                 <action android:name="com.vknxworks.textctrl.NEW_CHAT" />
                 <action android:name="com.vknxworks.textctrl.OPEN_CHAT" />
                 <action android:name="com.vknxworks.textctrl.OPEN_SPAM" />
+                <action android:name="com.vknxworks.textctrl.OPEN_SCHEDULED" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
