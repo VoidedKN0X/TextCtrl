@@ -259,6 +259,8 @@
     <string name="blocked_number">Telefonnummer</string>
     <string name="blocked_empty">Keine blockierten Nummern</string>
     <string name="blocked_empty_body">Blockiere eine Nummer in ihrem Chat oder mit der Schaltfläche +.</string>
+    <string name="blocked_no_list">Android zeigt die blockierten Nummern nicht</string>
+    <string name="blocked_no_list_body">Nur deine SMS-App darf sie lesen. Mach TextCtrl zu deiner SMS-App, um sie hier zu sehen.</string>
     <string name="blocked_footer">Das ist die Sperrliste von Android, gemeinsam mit deiner Telefon-App. Tippe auf eine Nummer, um die Blockierung aufzuheben. Du kannst sie mit deinen Filtern unter Filter importieren und exportieren.</string>
     <string name="unblock">Blockierung aufheben</string>
     <string name="unblock_title">Blockierung von %1$s aufheben?</string>
@@ -445,6 +447,7 @@
     <string name="backup_password_repeat">Dasselbe Passwort noch einmal</string>
     <string name="backup_password_short">Verwende mindestens 8 Zeichen</string>
     <string name="backup_password_mismatch">Die Passwörter stimmen nicht überein</string>
+    <string name="backup_password_gone">Nichts passiert: Das Passwort ging verloren. Bitte beginne erneut.</string>
     <string name="backup_running">Wird gesichert… bisher %1$d Nachrichten</string>
     <string name="backup_restoring">Wird wiederhergestellt… bisher %1$d Nachrichten</string>
     <string name="backup_keep_open">Lass TextCtrl geöffnet, bis es fertig ist.</string>
@@ -551,6 +554,9 @@
     <string name="filters_export_json">JSON-Datei</string>
     <string name="filters_export_csv">CSV-Datei (für Tabellen)</string>
     <string name="filters_exported">Exportiert</string>
+    <string name="filters_exported_without_rules">Exportiert, aber ohne Filter, die sich nicht öffnen lassen</string>
+    <string name="filters_exported_without_blocked">Exportiert, aber ohne die blockierten Nummern</string>
+    <string name="filters_exported_without_both">Exportiert, aber ohne blockierte Nummern und einige Filter</string>
     <string name="filters_export_failed">Datei konnte nicht geschrieben werden</string>
     <string name="filters_imported">Regeln hinzugefügt: %1$d. Nummern blockiert: %2$d.</string>
     <plurals name="filters_import_skipped">

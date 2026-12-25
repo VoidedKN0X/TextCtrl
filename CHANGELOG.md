@@ -4,6 +4,17 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.10 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up filter, stand-in messages and a stand-in for a phone whose secure storage is busy, without internet, never as the SMS app, and without a crash. By tapping: exporting the filters while Android doesn't give the blocked numbers, where 0.18.9 said "Exported" and this version says "Exported, but without the blocked numbers"; the page with blocked numbers, which says that only your SMS app may read them; the page with filters while they can't be opened, which says so and no longer "No filters yet", and shows the filter again by itself once the storage answers, also after a restart; updating from 0.18.9 with the app lock on, where the filter stayed; and turning the lock off and on again. **Only read in the code:** what an export says when filters can't be opened, that a settings file waits for your settings, and what a backup says when Android closed TextCtrl behind the file page. **Not tried:** real text messages, and a real fingerprint.
+
+### Fixed
+- **Exporting your filters says what isn't in the file.** While some filters can't be opened, or Android doesn't give its list of blocked numbers, the file missed them and TextCtrl still said "Exported".
+- "Blocked numbers" no longer says that there are none when Android doesn't let TextCtrl read them.
+- "Filters" no longer says "No filters yet" while your filters can't be opened.
+- A settings file is never made before your own settings have been read, also when Android had closed TextCtrl while you picked the file.
+- When Android closed TextCtrl while you picked the file for a backup, nothing was saved or restored, without a word. TextCtrl now says so.
+
 ## v0.18.9 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones and made-up messages; nothing was sent. With a damaged file, 0.18.8 no longer knew which chats were hidden, muted or pinned, and automatic deletion took a starred message and a chat set to "never". After the update, with either of the two copies damaged, everything was still there and only the message that was due was deleted. With both damaged, no chat was listed and nothing was deleted; "Try again" brought everything back once the file could be read, and "Start again" turned automatic deletion off and kept the damaged files. Also tried: damaged settings with "Try again" and with "Start over", "Stop hiding chats" with the hidden chats' PIN, and the app lock with one and with both files damaged, turned off, and with a reset that was cut off. Not tried on the phone: a damaged file of the hidden chats' own lock, and a full storage.

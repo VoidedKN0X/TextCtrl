@@ -109,12 +109,11 @@ fun FiltersScreen() {
     val typing = remember(page) { page.keep("typing") { RuleTyping() } }
     var exportCsv by remember { mutableStateOf(false) }
 
-    val exportDone = stringResource(R.string.filters_exported)
     val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) c.runTask { c.ruleFiles.export(uri, csv = false); Toast.makeText(context, exportDone, Toast.LENGTH_SHORT).show() }
+        if (uri != null) c.runTask { val done = c.ruleFiles.export(uri, csv = false); Toast.makeText(context, done, Toast.LENGTH_LONG).show() }
     }
     val exportCsvFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) c.runTask { c.ruleFiles.export(uri, csv = true); Toast.makeText(context, exportDone, Toast.LENGTH_SHORT).show() }
+        if (uri != null) c.runTask { val done = c.ruleFiles.export(uri, csv = true); Toast.makeText(context, done, Toast.LENGTH_LONG).show() }
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) c.runTask {
@@ -157,7 +156,7 @@ fun FiltersScreen() {
                 }
             }
             if (rules.isEmpty()) {
-                MessageView(
+                if (!unreadable) MessageView(
                     Icons.Outlined.FilterAlt,
                     stringResource(R.string.filters_empty),
                     stringResource(R.string.filters_empty_body),

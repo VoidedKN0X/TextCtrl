@@ -2,6 +2,7 @@ package com.vknxworks.textctrl.data.filters
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import com.vknxworks.textctrl.R
 import com.vknxworks.textctrl.sms.Blocklist
 import com.vknxworks.textctrl.str
@@ -15,12 +16,22 @@ import java.io.IOException
  */
 class RuleFiles(private val context: Context, private val filters: Filters, private val blocklist: Blocklist) {
 
-    suspend fun export(uri: Uri, csv: Boolean) = withContext(Dispatchers.IO) {
-        val blocked = blocklist.all().map { it.number }.filter { it.isNotBlank() }
+    /** What to say afterwards: "Exported", or what isn't in the file because it can't be read now. */
+    @StringRes
+    suspend fun export(uri: Uri, csv: Boolean): Int = withContext(Dispatchers.IO) {
+        val numbers = blocklist.allOrNull()
+        val blocked = numbers.orEmpty().map { it.number }.filter { it.isNotBlank() }
+        val noRules = filters.unreadable.value
         val rules = filters.rules.value
         val text = if (csv) RuleTransfer.toCsv(rules, blocked) else RuleTransfer.toJson(rules, blocked)
         val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException(str(R.string.filters_export_failed))
         out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        when {
+            noRules && numbers == null -> R.string.filters_exported_without_both
+            noRules -> R.string.filters_exported_without_rules
+            numbers == null -> R.string.filters_exported_without_blocked
+            else -> R.string.filters_exported
+        }
     }
 
     /** Adds what [uri] holds: rules that aren't there yet, and numbers not blocked yet (as the SMS app). */

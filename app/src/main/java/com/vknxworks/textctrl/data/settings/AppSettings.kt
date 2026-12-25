@@ -196,6 +196,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         plainSms = this[K.plainSms] ?: false,
     )
 
+    /** The saved settings, or null while they can't be read ([own]). */
+    suspend fun known(): AppSettings? = safe.own()?.toSettings()
+
     /** Saves a change. False when that isn't possible: then nothing changed. */
     suspend fun update(transform: (AppSettings) -> AppSettings): Boolean = try {
         safe.edit { p ->

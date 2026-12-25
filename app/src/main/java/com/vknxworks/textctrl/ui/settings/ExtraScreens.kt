@@ -412,7 +412,7 @@ fun SettingsFileSection() {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val snippets = checkNotNull(c.snippets.state.value)
-                    val text = SettingsFile.export(c.settings.settings.value, snippets)
+                    val text = SettingsFile.export(checkNotNull(c.settings.known()), snippets)
                     val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
                     stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess

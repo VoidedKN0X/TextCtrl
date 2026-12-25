@@ -245,6 +245,8 @@
     <string name="blocked_number">Telefoonnummer</string>
     <string name="blocked_empty">Geen geblokkeerde nummers</string>
     <string name="blocked_empty_body">Blokkeer een nummer vanuit zijn chat, of met de knop +.</string>
+    <string name="blocked_no_list">Android toont de geblokkeerde nummers niet</string>
+    <string name="blocked_no_list_body">Alleen je sms-app mag ze lezen. Maak van TextCtrl je sms-app om ze hier te zien.</string>
     <string name="blocked_footer">Dit is de blokkeerlijst van Android zelf, gedeeld met je telefoon-app. Tik op een nummer om het te deblokkeren. Importeren en exporteren kan samen met je filters, onder Filters.</string>
     <string name="unblock">Deblokkeren</string>
     <string name="unblock_title">%1$s deblokkeren?</string>
@@ -422,6 +424,7 @@
     <string name="backup_password_repeat">Hetzelfde wachtwoord nog eens</string>
     <string name="backup_password_short">Gebruik minstens 8 tekens</string>
     <string name="backup_password_mismatch">De wachtwoorden komen niet overeen</string>
+    <string name="backup_password_gone">Niets gedaan: het wachtwoord ging verloren. Begin opnieuw.</string>
     <string name="backup_running">Back-up bezig… %1$d berichten tot nu toe</string>
     <string name="backup_restoring">Terugzetten bezig… %1$d berichten tot nu toe</string>
     <string name="backup_keep_open">Hou TextCtrl open tot het klaar is.</string>
@@ -524,6 +527,9 @@
     <string name="filters_export_json">JSON-bestand</string>
     <string name="filters_export_csv">CSV-bestand (voor rekenbladen)</string>
     <string name="filters_exported">Geëxporteerd</string>
+    <string name="filters_exported_without_rules">Geëxporteerd, maar zonder filters die niet open kunnen</string>
+    <string name="filters_exported_without_blocked">Geëxporteerd, maar zonder de geblokkeerde nummers</string>
+    <string name="filters_exported_without_both">Geëxporteerd, maar zonder geblokkeerde nummers en enkele filters</string>
     <string name="filters_export_failed">Het bestand kon niet geschreven worden</string>
     <string name="filters_imported">Regels toegevoegd: %1$d. Nummers geblokkeerd: %2$d.</string>
     <plurals name="filters_import_skipped">

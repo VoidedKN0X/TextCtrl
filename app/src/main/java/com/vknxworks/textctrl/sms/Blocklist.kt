@@ -15,14 +15,17 @@ data class BlockedNumber(val id: Long, val number: String)
  */
 class Blocklist(private val context: Context) {
 
-    suspend fun all(): List<BlockedNumber> = withContext(Dispatchers.IO) {
+    suspend fun all(): List<BlockedNumber> = allOrNull().orEmpty()
+
+    /** The same, or null when Android doesn't give the list: that isn't an empty one. */
+    suspend fun allOrNull(): List<BlockedNumber>? = withContext(Dispatchers.IO) {
         runCatching {
             context.contentResolver.query(
                 BlockedNumberContract.BlockedNumbers.CONTENT_URI,
                 arrayOf(BlockedNumberContract.BlockedNumbers.COLUMN_ID, BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER),
                 null, null, null,
             )?.use { c -> buildList { while (c.moveToNext()) add(BlockedNumber(c.getLong(0), c.getString(1).orEmpty())) } }
-        }.getOrNull().orEmpty()
+        }.getOrNull()
     }
 
     suspend fun isBlocked(number: String): Boolean = withContext(Dispatchers.IO) {

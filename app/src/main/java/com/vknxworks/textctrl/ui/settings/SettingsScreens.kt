@@ -543,8 +543,11 @@ private fun inSentence(label: String): String =
 fun BlockedScreen() {
     val c = LocalContext.current.container
     var version by remember { mutableIntStateOf(0) }
+    var noList by remember { mutableStateOf(false) }
     val numbers by produceState<List<Pair<String, String>>?>(null, version) {
-        value = c.blocklist.all().map { it.number }.let { list ->
+        val all = c.blocklist.allOrNull()
+        noList = all == null
+        value = all.orEmpty().map { it.number }.let { list ->
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { list.map { it to c.contacts.displayName(it) } }
         }
     }
@@ -558,6 +561,7 @@ fun BlockedScreen() {
         val list = numbers
         when {
             list == null -> LoadingView()
+            noList -> MessageView(Icons.Outlined.Block, stringResource(R.string.blocked_no_list), stringResource(R.string.blocked_no_list_body))
             list.isEmpty() -> MessageView(Icons.Outlined.Block, stringResource(R.string.blocked_empty), stringResource(R.string.blocked_empty_body))
             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Group(footer = stringResource(R.string.blocked_footer)) {

@@ -259,6 +259,8 @@
     <string name="blocked_number">Numéro de téléphone</string>
     <string name="blocked_empty">Aucun numéro bloqué</string>
     <string name="blocked_empty_body">Bloquez un numéro depuis sa discussion, ou avec le bouton +.</string>
+    <string name="blocked_no_list">Android ne montre pas les numéros bloqués</string>
+    <string name="blocked_no_list_body">Seule votre appli de SMS peut les lire. Choisissez TextCtrl comme appli de SMS pour les voir ici.</string>
     <string name="blocked_footer">C\'est la liste de blocage d\'Android, partagée avec votre appli Téléphone. Appuyez sur un numéro pour le débloquer. Vous pouvez l\'importer et l\'exporter avec vos filtres, sous Filtres.</string>
     <string name="unblock">Débloquer</string>
     <string name="unblock_title">Débloquer %1$s ?</string>
@@ -445,6 +447,7 @@
     <string name="backup_password_repeat">Même mot de passe à nouveau</string>
     <string name="backup_password_short">Utilisez au moins 8 caractères</string>
     <string name="backup_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="backup_password_gone">Rien n\'a été fait : le mot de passe a été perdu. Recommencez.</string>
     <string name="backup_running">Sauvegarde… %1$d messages pour l\'instant</string>
     <string name="backup_restoring">Restauration… %1$d messages pour l\'instant</string>
     <string name="backup_keep_open">Gardez TextCtrl ouvert jusqu\'à la fin.</string>
@@ -551,6 +554,9 @@
     <string name="filters_export_json">Fichier JSON</string>
     <string name="filters_export_csv">Fichier CSV (pour tableurs)</string>
     <string name="filters_exported">Exporté</string>
+    <string name="filters_exported_without_rules">Exporté, mais sans les filtres impossibles à ouvrir</string>
+    <string name="filters_exported_without_blocked">Exporté, mais sans les numéros bloqués</string>
+    <string name="filters_exported_without_both">Exporté, mais sans les numéros bloqués ni certains filtres</string>
     <string name="filters_export_failed">Impossible d\'écrire le fichier</string>
     <string name="filters_imported">Règles ajoutées : %1$d. Numéros bloqués : %2$d.</string>
     <plurals name="filters_import_skipped">

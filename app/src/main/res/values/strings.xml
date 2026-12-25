@@ -260,6 +260,8 @@
     <string name="blocked_number">Phone number</string>
     <string name="blocked_empty">No blocked numbers</string>
     <string name="blocked_empty_body">Block a number from its chat, or with the + button.</string>
+    <string name="blocked_no_list">Android doesn\'t show the blocked numbers</string>
+    <string name="blocked_no_list_body">Only your SMS app may read them. Make TextCtrl your SMS app to see them here.</string>
     <string name="blocked_footer">This is Android\'s own block list, shared with your phone app. Tap a number to unblock it. You can import and export it with your filters, under Filters.</string>
     <string name="unblock">Unblock</string>
     <string name="unblock_title">Unblock %1$s?</string>
@@ -446,6 +448,7 @@
     <string name="backup_password_repeat">Same password again</string>
     <string name="backup_password_short">Use at least 8 characters</string>
     <string name="backup_password_mismatch">The passwords don\'t match</string>
+    <string name="backup_password_gone">Nothing done: the password was lost. Please start again.</string>
     <string name="backup_running">Backing up… %1$d messages so far</string>
     <string name="backup_restoring">Restoring… %1$d messages so far</string>
     <string name="backup_keep_open">Keep TextCtrl open until it\'s done.</string>
@@ -552,6 +555,9 @@
     <string name="filters_export_json">JSON file</string>
     <string name="filters_export_csv">CSV file (for spreadsheets)</string>
     <string name="filters_exported">Exported</string>
+    <string name="filters_exported_without_rules">Exported, but without filters that can\'t be opened</string>
+    <string name="filters_exported_without_blocked">Exported, but without the blocked numbers</string>
+    <string name="filters_exported_without_both">Exported, but without the blocked numbers and some filters</string>
     <string name="filters_export_failed">Couldn\'t write the file</string>
     <string name="filters_imported">Rules added: %1$d. Numbers blocked: %2$d.</string>
     <plurals name="filters_import_skipped">

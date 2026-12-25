@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.settings
+import android.widget.Toast
 import com.vknxworks.textctrl.ui.components.HiddenGate
 import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import androidx.activity.compose.BackHandler
@@ -502,15 +503,17 @@ fun BackupScreen() {
         onDispose { view.keepScreenOn = false }
     }
 
+    // Android ended TextCtrl behind the file page: the password was only in memory, so nothing was done.
+    val lost = { Toast.makeText(context, R.string.backup_password_gone, Toast.LENGTH_LONG).show() }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val pw = password
         password = null
-        if (uri != null && pw != null) c.runTask { c.backup.export(uri, pw) } else pw?.fill(' ')
+        if (uri != null && pw == null) lost() else if (uri != null && pw != null) c.runTask { c.backup.export(uri, pw) } else pw?.fill(' ')
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val pw = password
         password = null
-        if (uri != null && pw != null) c.runTask { c.backup.restore(uri, pw) } else pw?.fill(' ')
+        if (uri != null && pw == null) lost() else if (uri != null && pw != null) c.runTask { c.backup.restore(uri, pw) } else pw?.fill(' ')
     }
 
     Column(Modifier.fillMaxSize()) {
