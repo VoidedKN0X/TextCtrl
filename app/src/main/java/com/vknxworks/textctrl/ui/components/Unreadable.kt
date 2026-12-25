@@ -68,19 +68,25 @@ fun HiddenGate(header: @Composable () -> Unit = {}, content: @Composable () -> U
         return
     }
     val activity = LocalActivity.current
+    val nothing by c.chats.unreadable.collectAsStateWithLifecycle()
     // Scrolls as one page, so nothing is cut off with large text, and ends clear of the "New chat" button.
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         header()
         CompositionLocalProvider(LocalBottomClearance provides 0.dp) { MessageView(
             Icons.Outlined.VisibilityOff,
-            stringResource(R.string.hidden_unreadable),
-            stringResource(R.string.hidden_unreadable_body),
+            stringResource(if (nothing) R.string.chats_unreadable else R.string.hidden_unreadable),
+            stringResource(if (nothing) R.string.chats_unreadable_body else R.string.hidden_unreadable_body),
             actionLabel = stringResource(R.string.unreadable_retry),
             onAction = { c.tryAgain() },
         ) }
         CtrlSecondaryButton(
-            stringResource(R.string.hidden_unreadable_show),
-            onClick = { confirmOwner(activity ?: context) { c.chats.showAllChats() } },
+            stringResource(if (nothing) R.string.chats_unreadable_start else R.string.hidden_unreadable_show),
+            onClick = {
+                confirmOwner(activity ?: context) {
+                    if (!nothing) c.chats.showAllChats()
+                    else c.runTask { if (!c.startChatsNew()) Toast.makeText(context, context.getString(R.string.chats_unreadable_failed), Toast.LENGTH_LONG).show() }
+                }
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 96.dp + LocalBottomClearance.current),
         )
     }

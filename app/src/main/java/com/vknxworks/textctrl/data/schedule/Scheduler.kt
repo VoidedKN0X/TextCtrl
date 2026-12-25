@@ -11,6 +11,7 @@ import com.vknxworks.textctrl.container
 import com.vknxworks.textctrl.data.crypto.Kept
 import com.vknxworks.textctrl.data.crypto.KeptFile
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
+import com.vknxworks.textctrl.data.lock.TwicePrefs
 import com.vknxworks.textctrl.notify.Notifier
 import com.vknxworks.textctrl.sms.Attachment
 import com.vknxworks.textctrl.sms.Messenger
@@ -71,7 +72,7 @@ class Scheduler(
     private val filesDir = File(context.filesDir, "scheduled")
     private val json = Json { ignoreUnknownKeys = true }
     private val random = SecureRandom()
-    private val prefs = context.getSharedPreferences("schedule", Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.of(context, "schedule")
     private val book = ScheduleBook(
         kept("scheduled.enc"),
         kept("undo.enc"),

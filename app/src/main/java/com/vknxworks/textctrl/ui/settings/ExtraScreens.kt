@@ -398,10 +398,20 @@ fun SettingsFileSection() {
 
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
+        // A file without what can't be read would look like a whole one.
+        val missing = when {
+            c.settings.safe.unreadable.value -> R.string.settings_unreadable
+            c.snippets.unreadable.value -> R.string.snippets_unreadable
+            else -> null
+        }
+        if (missing != null) {
+            message = context.getString(R.string.settings_file_export_failed) + "\n\n" + context.getString(missing)
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val snippets = c.snippets.state.value ?: Snippets()
+                    val snippets = checkNotNull(c.snippets.state.value)
                     val text = SettingsFile.export(c.settings.settings.value, snippets)
                     val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
                     stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
@@ -498,8 +508,8 @@ fun SettingsFileSection() {
                 pending = null
                 scope.launch {
                     // Worked out again against the settings as they are now, with the same rules.
-                    c.settings.update { now -> SettingsFile.plan(text, now)?.settings ?: now }
-                    val saved = if (snippetsChange && fileSnippets != null) withContext(Dispatchers.IO) { c.snippets.save(fileSnippets) } else true
+                    val changed = c.settings.update { now -> SettingsFile.plan(text, now)?.settings ?: now }
+                    val saved = changed and if (snippetsChange && fileSnippets != null) withContext(Dispatchers.IO) { c.snippets.save(fileSnippets) } else true
                     message = context.getString(if (saved) R.string.settings_file_imported else R.string.settings_file_imported_partly)
                 }
             }

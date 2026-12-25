@@ -15,6 +15,7 @@ import com.vknxworks.textctrl.data.lock.LockReset
 import com.vknxworks.textctrl.data.lock.LockVault
 import com.vknxworks.textctrl.data.schedule.Cleaner
 import com.vknxworks.textctrl.data.schedule.Scheduler
+import com.vknxworks.textctrl.data.settings.AutoDelete
 import com.vknxworks.textctrl.data.settings.ChatPrefs
 import com.vknxworks.textctrl.data.settings.SettingsRepository
 import com.vknxworks.textctrl.data.settings.SnippetStore
@@ -181,11 +182,18 @@ class AppContainer(val context: Context) {
     fun reloadUnreadable(): Boolean = listOf(scheduler.reload(), filters.reload(), chats.reloadHidden(), snippets.reload()).all { it }
         .also { if (it) hideUnreadableNotice(false) }
 
+    /**
+     * Your own choice when nothing kept about chats can be read: begins again without it. Automatic deletion goes off first:
+     * which messages are starred, and which chats you never wanted cleaned up, isn't known any more.
+     */
+    suspend fun startChatsNew(): Boolean =
+        settings.update { it.copy(autoDelete = AutoDelete.NEVER, deleteCodes = false) } && withContext(Dispatchers.IO) { chats.startNew() }
+
     /** The same for the hidden chats' own PIN: they go back to Chats, or everything TextCtrl keeps is erased. */
     fun resetHidden(what: String) {
         appScope.launch {
             val ok = LockReset.run(hiddenVault, what, { LockReset.eraseApp(context) }) {
-                withContext(Dispatchers.Main) { chats.unhideAll() }
+                withContext(Dispatchers.Main) { check(chats.unhideAll()) { "the hidden chats are still saved" } }
             }
             if (!ok) LockReset.tellFailed(context) else if (what != LockReset.ERASE) withContext(Dispatchers.Main) { closeHidden() }
         }

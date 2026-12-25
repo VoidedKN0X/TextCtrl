@@ -41,7 +41,7 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class LockVault(context: Context, private val aliasPrefix: String, prefsName: String = "app_lock_vault") : ResetNote {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.lock(appContext, prefsName, K_PIN_WRAPPED)
     private val random = SecureRandom()
     private val owner = OwnerKey("${aliasPrefix}_lock_owner", PhoneOwnerKeystore(appContext))
 
@@ -58,7 +58,7 @@ class LockVault(context: Context, private val aliasPrefix: String, prefsName: St
     override val unfinishedReset: String? get() = _reset
 
     override fun startReset(what: String) {
-        prefs.edit().putString(K_RESET, what).commit()
+        if (!prefs.edit().putString(K_RESET, what).commit()) throw java.io.IOException("The reset couldn't be written down")
         _reset = what
     }
 
@@ -130,6 +130,7 @@ class LockVault(context: Context, private val aliasPrefix: String, prefsName: St
             is PinSeal.Opened.Ok -> {
                 failedAttempts = 0
                 vaultKey.set(opened.key)
+                prefs.opened()
                 markPinUsed()
                 // A key from before, maybe in the security chip: move to a new one while this one still works.
                 if (pepperName == oldPepperAlias) runCatching { storePin(pin, opened.key) }
@@ -177,6 +178,7 @@ class LockVault(context: Context, private val aliasPrefix: String, prefsName: St
 
     /** Asks the secure hardware whether the key behind the PIN still works. Off the main thread; deletes nothing. */
     fun checkPinKey(): PinKey {
+        if (prefs.reload()) readAgain()
         if (!enabled) return PinKey.Good
         return pinKeeper.health { now ->
             val state = when (now) {
@@ -191,6 +193,16 @@ class LockVault(context: Context, private val aliasPrefix: String, prefsName: St
     }
 
     enum class PinKey { Good, Busy, Lost }
+
+    /** The record couldn't be read when the app started, and now it can. The lock comes last: nothing opens in between. */
+    private fun readAgain() {
+        _reset = prefs.getString(K_RESET, null)
+        _bio = prefs.contains(K_BIO_WRAPPED)
+        val on = prefs.contains(K_PIN_WRAPPED)
+        // No lock, or a reset to finish: both belong to a start.
+        if (!on || _reset != null) StartAgain.now(appContext)
+        _enabled = on
+    }
 
     /**
      * Versions before this one made a new key when the old one was missing, and the PIN never worked again. The key is
@@ -340,6 +352,7 @@ class LockVault(context: Context, private val aliasPrefix: String, prefsName: St
         if (key.size != 32) return false
         if (!pinKeyLost) failedAttempts = 0
         vaultKey.set(key)
+        prefs.opened()
         key.fill(0)
         return true
     }

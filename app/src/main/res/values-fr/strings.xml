@@ -424,6 +424,7 @@
     <string name="hidden_stop">Ne plus masquer de discussions</string>
     <string name="hidden_stop_title">Ne plus masquer de discussions ?</string>
     <string name="hidden_stop_body">Chaque discussion masquée revient dans Discussions, et le code des discussions masquées est supprimé.</string>
+    <string name="hidden_stop_failed">Impossible de l\'enregistrer : rien n\'a changé. Vos discussions restent masquées, avec leur code PIN. Le stockage est-il plein ?</string>
     <string name="hidden_stop_confirm">Tout afficher</string>
     <string name="hidden_forgot_title">Vous avez oublié le code des discussions masquées ?</string>
     <string name="hidden_forgot_body">Il ne peut pas être récupéré. Confirmez votre identité avec le verrouillage d\'écran de votre téléphone, et les discussions masquées reviennent dans Discussions pour que vous puissiez définir un nouveau code.</string>
@@ -754,4 +755,18 @@
     <string name="hidden_use_screen_lock">Utiliser le verrouillage d\'écran</string>
     <string name="hidden_renew_prompt">Nouveau code PIN pour vos discussions masquées</string>
     <string name="lock_disable_failed">Le verrou reste activé : le stockage sécurisé du téléphone ne répond pas, vos brouillons ne peuvent donc pas être chiffrés sans lui. Réessayez dans un instant.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="chats_unreadable">Ce que TextCtrl conserve sur vos discussions ne peut pas être lu</string>
+    <string name="chats_unreadable_body">Le fichier de vos discussions masquées, épinglées, archivées et muettes, de vos étoiles et de vos brouillons est endommagé, et sa copie aussi. Vos messages ne sont pas touchés. Tant que le fichier ne peut pas être lu, aucune discussion n\'est affichée, car on ne sait pas lesquelles vous avez masquées. Les notifications ne montrent ni nom ni texte, et rien n\'est supprimé automatiquement.\n\nVous pouvez recommencer sans lui. Les discussions masquées sont alors visibles, et la suppression automatique est désactivée, aussi dans les réglages. Le fichier endommagé est conservé.</string>
+    <string name="chats_unreadable_start">Recommencer et afficher toutes les discussions</string>
+    <string name="chats_not_saved">Non enregistré : ce que TextCtrl conserve sur vos discussions ne peut pas être lu pour le moment</string>
+    <string name="chats_unreadable_failed">Cela n\'a pas fonctionné. Rien n\'a été recommencé.</string>
 </resources>

@@ -402,6 +402,7 @@
     <string name="hidden_stop">Stoppen met chats verbergen</string>
     <string name="hidden_stop_title">Stoppen met chats verbergen?</string>
     <string name="hidden_stop_body">Elke verborgen chat gaat terug naar Chats, en de pincode van de verborgen chats wordt verwijderd.</string>
+    <string name="hidden_stop_failed">Dat kon niet bewaard worden, dus er is niets veranderd. Je chats blijven verborgen, met hun pincode. Is de opslag vol?</string>
     <string name="hidden_stop_confirm">Alles weer tonen</string>
     <string name="hidden_forgot_title">Pincode van je verborgen chats vergeten?</string>
     <string name="hidden_forgot_body">Die kan niet teruggehaald worden. Bevestig met de schermvergrendeling van je telefoon dat jij het bent, en de verborgen chats gaan terug naar Chats zodat je een nieuwe pincode kunt instellen.</string>
@@ -718,4 +719,18 @@
     <string name="hidden_use_screen_lock">Schermvergrendeling gebruiken</string>
     <string name="hidden_renew_prompt">Nieuwe pincode voor je verborgen chats</string>
     <string name="lock_disable_failed">Het slot blijft aan: de beveiligde opslag van de telefoon antwoordt niet, dus je concepten kunnen zonder het slot niet versleuteld worden. Probeer het straks opnieuw.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="chats_unreadable">Wat TextCtrl over je chats bewaart, kan niet gelezen worden</string>
+    <string name="chats_unreadable_body">Het bestand met je verborgen, vastgemaakte, gearchiveerde en gedempte chats, sterren en concepten is beschadigd, en de kopie ook. Met je berichten is niets gebeurd. Zolang het bestand niet gelezen kan worden, staat er geen enkele chat in de lijst, want het is niet bekend welke je verborg. Meldingen tonen geen namen of teksten en er wordt niets automatisch verwijderd.\n\nJe kunt zonder dat bestand opnieuw beginnen. Chats die je verborg zijn dan zichtbaar, en automatisch verwijderen wordt uitgeschakeld, ook bij Instellingen. Het beschadigde bestand wordt bewaard.</string>
+    <string name="chats_unreadable_start">Opnieuw beginnen en alle chats tonen</string>
+    <string name="chats_not_saved">Niet bewaard: wat TextCtrl over je chats bewaart, kan nu niet gelezen worden</string>
+    <string name="chats_unreadable_failed">Dat is niet gelukt. Er is niet opnieuw begonnen.</string>
 </resources>

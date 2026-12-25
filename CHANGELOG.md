@@ -4,6 +4,18 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.9 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones and made-up messages; nothing was sent. With a damaged file, 0.18.8 no longer knew which chats were hidden, muted or pinned, and automatic deletion took a starred message and a chat set to "never". After the update, with either of the two copies damaged, everything was still there and only the message that was due was deleted. With both damaged, no chat was listed and nothing was deleted; "Try again" brought everything back once the file could be read, and "Start again" turned automatic deletion off and kept the damaged files. Also tried: damaged settings with "Try again", and the app lock with one and with both files damaged, turned off, and with a reset that was cut off. Not tried on the phone: "Start over" with damaged settings, the lock of the hidden chats, and a full storage.
+
+### Fixed
+- **Hidden chats don't show up when the file that lists them is damaged.** TextCtrl took a damaged file for an empty one: hidden chats were visible, muted chats rang, and automatic deletion could take starred messages and chats you had set to "never". TextCtrl now keeps a second copy. If both can't be read, no chat is listed and notifications show no names or texts, nothing is deleted automatically, and TextCtrl says so. Your messages themselves are not in that file.
+- **Settings that can't be read no longer close TextCtrl.** It says so and lets you try again or start over. Until then everything that hides something is on, and nothing is written over the damaged file.
+- **A damaged lock file no longer turns the app lock off**, nor the lock of the hidden chats. Your PIN is checked with the second copy. If that can't be read either, the lock page offers the reset.
+- Your signature and templates have a second copy too.
+- "Stop hiding chats" and the reset of the hidden chats' PIN only count when they are saved. When that fails, for example because the storage is full, the chats stay hidden with their PIN.
+- **A settings file is complete or not made at all.** One made while your signature and templates couldn't be opened was missing them without saying so.
+
 ## v0.18.8 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones and made-up drafts; nothing was sent. While the key didn't answer, 0.18.7 saved a draft unencrypted. After the update that draft and an encrypted one were both readable and both encrypted, also with the app closed by force at each of the four steps of moving the key. With a key that didn't answer, a new draft waited and was saved by itself once the key was back. With a lost key, new drafts were saved with a new key, and the old draft came back next to the newer one when its key worked again. With the app lock on, drafts opened with the PIN while the other key didn't answer. Not tried on the phone: turning the app lock off while the key doesn't answer. The test phone has no separate security chip, so the faults were imitated.

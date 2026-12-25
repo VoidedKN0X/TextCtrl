@@ -72,6 +72,8 @@ import com.vknxworks.textctrl.container
 import com.vknxworks.textctrl.ui.chat.ChatScreen
 import com.vknxworks.textctrl.ui.chat.NewChatScreen
 import com.vknxworks.textctrl.ui.chats.ArchivedScreen
+import com.vknxworks.textctrl.ui.components.SettingsNotice
+import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.chats.ChatsScreen
 import com.vknxworks.textctrl.ui.components.CtrlBottomBar
 import com.vknxworks.textctrl.ui.components.CtrlNavItem
@@ -100,6 +102,7 @@ fun AppRoot() {
     val c = LocalContext.current.container
     Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         if (!c.isDefaultSmsApp || !c.setupDone) SetupScreen() else MainScaffold()
+        if (!c.vault.enabled || AppLock.unlocked) SettingsNotice(c.settings.safe)
     }
 }
 

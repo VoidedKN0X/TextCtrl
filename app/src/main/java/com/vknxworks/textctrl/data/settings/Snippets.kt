@@ -4,6 +4,7 @@ import android.content.Context
 import com.vknxworks.textctrl.data.crypto.Kept
 import com.vknxworks.textctrl.data.crypto.KeptPref
 import com.vknxworks.textctrl.data.crypto.KeystoreCrypto
+import com.vknxworks.textctrl.data.lock.TwicePrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,8 +67,9 @@ data class Snippets(
  * it. It is tried again, also after you started again without it ([Kept]).
  */
 class SnippetStore(context: Context) {
+    private val prefs = TwicePrefs.of(context.applicationContext, "snippets")
     private val kept = Kept(
-        KeptPref(context.applicationContext.getSharedPreferences("snippets", Context.MODE_PRIVATE), KEY),
+        KeptPref(prefs, KEY),
         KeystoreCrypto,
         Snippets::encode,
         { checkNotNull(Snippets.decode(it)) },
@@ -87,6 +89,7 @@ class SnippetStore(context: Context) {
     private fun load() {
         val before = _state.value
         val stuck = _unreadable.value
+        prefs.reload()
         val found = kept.load()
         var value = (if (before != null && !stuck) before else found.now) ?: Snippets()
         for ((name, older) in found.older) {
@@ -95,14 +98,14 @@ class SnippetStore(context: Context) {
             value = all
             kept.forgetAside(name)
         }
-        _unreadable.value = kept.unreadable
+        _unreadable.value = kept.unreadable || prefs.unreadable
         _state.value = value
     }
 
     /** Tries again to open what couldn't be opened. Slow: off the main thread. */
     fun reload(): Boolean {
-        if (_state.value != null && kept.anyUnreadable) load()
-        return !kept.anyUnreadable
+        if (_state.value != null && (kept.anyUnreadable || prefs.unreadable)) load()
+        return !kept.anyUnreadable && !prefs.unreadable
     }
 
     /** The signature, or "" while it isn't read yet. */
@@ -128,7 +131,7 @@ class SnippetStore(context: Context) {
     @Synchronized
     fun startOver() {
         if (!_unreadable.value) return
-        if (!kept.startOver()) return
+        if (!prefs.startNew() || !kept.startOver()) return
         _state.value = Snippets()
         _unreadable.value = false
     }

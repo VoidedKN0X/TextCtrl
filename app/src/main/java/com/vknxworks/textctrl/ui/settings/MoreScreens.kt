@@ -385,10 +385,13 @@ fun HiddenChatsScreen() {
             onDismiss = { stopping = false },
         ) {
             stopping = false
-            c.chats.unhideAll()
-            vault.disable()
-            c.closeHidden()
-            nav.back()
+            if (c.chats.unhideAll()) {
+                vault.disable()
+                c.closeHidden()
+                nav.back()
+            } else {
+                android.widget.Toast.makeText(context, R.string.hidden_stop_failed, android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }
 

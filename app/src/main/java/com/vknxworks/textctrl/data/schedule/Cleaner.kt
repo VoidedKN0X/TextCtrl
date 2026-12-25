@@ -35,6 +35,8 @@ class Cleaner(
     }
 
     suspend fun run() = withContext(Dispatchers.IO) {
+        // Which messages are starred, and which chats you never want cleaned up, can't be told now.
+        if (chats.unreadable.value) return@withContext
         prefs.edit().putLong(K_LAST, System.currentTimeMillis()).apply()
         val stored = settings.stored.first()
         val global = stored.autoDelete

@@ -1,6 +1,10 @@
 package com.vknxworks.textctrl.data.settings
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
+import com.vknxworks.textctrl.R
 import com.vknxworks.textctrl.data.crypto.DataKeyStore
 import com.vknxworks.textctrl.data.crypto.Kept
 import com.vknxworks.textctrl.data.crypto.SaveLater
@@ -10,6 +14,7 @@ import com.vknxworks.textctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.textctrl.data.crypto.keyForNew
 import kotlinx.coroutines.delay
 import com.vknxworks.textctrl.data.lock.LockVault
+import com.vknxworks.textctrl.data.lock.TwicePrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,12 +52,20 @@ data class Star(val threadId: Long, val key: String, val date: Long) {
  */
 class ChatPrefs(context: Context, private val vault: LockVault) {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences("chats", Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.of(appContext, "chats")
 
     init {
         // Bubbles were removed in 0.6.3; forget which chats had them.
         if (prefs.contains("bubbled")) prefs.edit().remove("bubbled").apply()
     }
+
+    private val _unreadable = MutableStateFlow(prefs.unreadable)
+    /**
+     * Nothing that is kept about chats can be read, also not from its copy. That isn't "nothing pinned, muted, starred or
+     * hidden": the lists stay closed ([hiddenUnknown]), nothing is deleted by itself and nothing is written, until it can be
+     * read ([reloadHidden]) or you choose to begin again ([startNew]).
+     */
+    val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
     private val _pinned = MutableStateFlow(readSet(K_PINNED))
     val pinned: StateFlow<Set<Long>> = _pinned.asStateFlow()
@@ -83,6 +96,9 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         { text -> text.split(',').filter { it.isNotEmpty() }.map { it.toLong() }.toSet() },
     )
 
+    /** The list was asked for while nothing could be read. */
+    private var hiddenMissed = false
+
     /** Something in memory isn't saved yet. */
     private var hiddenUnsaved = false
     private val hiddenLater = SaveLater { reloadHidden() }
@@ -99,7 +115,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         }
 
     init {
-        if (prefs.all.keys.any { it.startsWith(K_HIDDEN) }) {
+        if (prefs.unreadable || prefs.all.keys.any { it.startsWith(K_HIDDEN) }) {
             Thread({ runCatching { ensureHidden() } }, "hidden-chats").start()
         } else {
             hiddenLoaded = true
@@ -118,7 +134,8 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
 
     private fun loadHidden() {
         // Read in full before: what is in memory is newer than what is saved (a chat you unhid since stays unhidden).
-        val known = hiddenLoaded && !hiddenKept.unreadable
+        val known = hiddenLoaded && !hiddenKept.unreadable && !hiddenMissed
+        hiddenMissed = prefs.unreadable
         val found = hiddenKept.load()
         val before = _hidden.value
         // Both together: a chat you hid before and one you hid since are both hidden.
@@ -132,7 +149,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     }
 
     private fun tellHidden() {
-        val stuck = hiddenKept.anyUnreadable
+        val stuck = hiddenKept.anyUnreadable || prefs.unreadable
         if (!stuck && prefs.contains(K_SHOW_ALL)) prefs.edit().remove(K_SHOW_ALL).apply()
         _hiddenUnreadable.value = stuck && !prefs.getBoolean(K_SHOW_ALL, false)
     }
@@ -141,9 +158,45 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     fun reloadHidden(): Boolean {
         ensureHidden()
         synchronized(hiddenLock) {
-            if (hiddenKept.anyUnreadable || hiddenUnsaved) loadHidden()
-            return !hiddenKept.anyUnreadable && !hiddenUnsaved
+            val back = prefs.reload()
+            if (back || hiddenKept.anyUnreadable || hiddenUnsaved) loadHidden()
+            if (back) readAgain()
+            return !prefs.unreadable && !hiddenKept.anyUnreadable && !hiddenUnsaved
         }
+    }
+
+    /** Your own choice: begins again without what can't be read, which is put aside. False: that didn't work, nothing changed. */
+    fun startNew(): Boolean {
+        ensureHidden()
+        synchronized(hiddenLock) {
+            if (!prefs.unreadable) return true
+            if (!prefs.startNew()) return false
+            loadHidden()
+            readAgain()
+            return true
+        }
+    }
+
+    /** Everything but the hidden chats, after the file could be read or began again. */
+    private fun readAgain() {
+        _pinned.value = readSet(K_PINNED)
+        _archived.value = readSet(K_ARCHIVED)
+        _muted.value = readSet(K_MUTED)
+        _drafts.value = readSet(K_DRAFTS)
+        _autoDelete.value = readAutoDelete()
+        _bubbleColors.value = readBubbleColors()
+        _starred.value = readStars()
+        _spam.value = readSet(K_SPAM)
+        _notSpam.value = readSet(K_NOT_SPAM)
+        _unreadable.value = prefs.unreadable
+        heldDrafts.release(draftBox::read, draftBox::save)
+    }
+
+    /** True, and says so, when a change can't be kept because what is there can't be read. */
+    private fun refused(): Boolean {
+        if (!prefs.unreadable) return false
+        Handler(Looper.getMainLooper()).post { Toast.makeText(appContext, appContext.getString(R.string.chats_not_saved), Toast.LENGTH_LONG).show() }
+        return true
     }
 
     /** You chose to see every chat although it can't be told which ones you hid. What is saved stays as it is. */
@@ -152,14 +205,19 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         _hiddenUnreadable.value = false
     }
 
-    /** Every hidden chat goes back to Chats ("Stop hiding chats", or their forgotten PIN), also what can't be opened. */
-    fun unhideAll() {
+    /** Every hidden chat goes back to Chats ("Stop hiding chats", or their forgotten PIN), also what can't be opened. False: not saved, nothing changed. */
+    fun unhideAll(): Boolean {
         ensureHidden()
-        synchronized(hiddenLock) {
-            hiddenKept.wipe()
+        return synchronized(hiddenLock) {
+            // Still on the phone: they would be hidden again at the next start, without their PIN.
+            if (!prefs.goneOrAsBefore(K_HIDDEN) { hiddenKept.wipe() }) {
+                loadHidden()
+                return@synchronized false
+            }
             hiddenUnsaved = false
             _hidden.value = emptySet()
             tellHidden()
+            true
         }
     }
 
@@ -186,7 +244,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     /** [color] null: follow Settings. */
     fun setBubbleColor(threadId: Long, color: BubbleColor?) {
         val next = if (color == null) _bubbleColors.value - threadId else _bubbleColors.value + (threadId to color)
-        if (next == _bubbleColors.value) return
+        if (next == _bubbleColors.value || refused()) return
         _bubbleColors.value = next
         prefs.edit().putString(K_BUBBLE_COLORS, next.entries.joinToString(",") { "${it.key}:${it.value.name}" }).apply()
     }
@@ -215,7 +273,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     }
 
     private fun writeStars(next: Set<Star>) {
-        if (next == _starred.value) return
+        if (next == _starred.value || refused()) return
         _starred.value = next
         prefs.edit().putStringSet(K_STARRED, next.map { it.encode() }.toSet()).apply()
     }
@@ -236,13 +294,14 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
 
     /** Moves a chat into the Spam folder (or out of it again, which also trusts it from then on). */
     fun setSpam(threadId: Long, on: Boolean) {
+        if (refused()) return
         toggle(K_SPAM, _spam, threadId, on)
         toggle(K_NOT_SPAM, _notSpam, threadId, !on)
     }
 
     /** A filter put a new message's chat into Spam. Chats you rescued from Spam aren't touched. */
     fun markSpamByFilter(threadId: Long) {
-        if (!isNotSpam(threadId)) toggle(K_SPAM, _spam, threadId, true)
+        if (!prefs.unreadable && !isNotSpam(threadId)) toggle(K_SPAM, _spam, threadId, true)
     }
 
     fun setPinned(threadId: Long, on: Boolean) = toggle(K_PINNED, _pinned, threadId, on)
@@ -273,6 +332,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     /** [mode] null: follow Settings. */
     fun setAutoDelete(threadId: Long, mode: AutoDelete?) {
         val next = if (mode == null) _autoDelete.value - threadId else _autoDelete.value + (threadId to mode)
+        if (next == _autoDelete.value || refused()) return
         _autoDelete.value = next
         prefs.edit().putString(K_AUTO_DELETE, next.entries.joinToString(",") { "${it.key}:${it.value.name}" }).apply()
     }
@@ -366,14 +426,21 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         draftKeyTried.first { it }
     }
 
+    private val heldDrafts = HeldDrafts()
+
     /** The draft for [threadId], or "" (also while locked, or when it can't be opened right now). */
-    fun draft(threadId: Long): String = draftBox.read(threadId)
+    fun draft(threadId: Long): String = heldDrafts.read(threadId) ?: draftBox.read(threadId)
 
     /** Keeps [text] as the chat's draft; blank removes it. A draft that couldn't be opened is never removed here. */
-    fun saveDraft(threadId: Long, text: String) = draftBox.save(threadId, text)
+    fun saveDraft(threadId: Long, text: String) {
+        if (prefs.unreadable) heldDrafts.hold(threadId, text) else draftBox.save(threadId, heldDrafts.withOlder(threadId, text))
+    }
 
     /** The chat is being deleted: its draft goes too, also one that couldn't be opened. */
-    fun discardDraft(threadId: Long) = draftBox.discard(threadId)
+    fun discardDraft(threadId: Long) {
+        heldDrafts.discard(threadId)
+        draftBox.discard(threadId)
+    }
 
     /** The chat has a draft its text field hasn't shown: it couldn't be opened, or was set aside for a newer one. */
     fun draftNeedsRecovery(threadId: Long): Boolean = draftBox.needsRecovery(threadId)
@@ -400,7 +467,7 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
 
     private fun toggle(key: String, flow: MutableStateFlow<Set<Long>>, id: Long, on: Boolean) {
         val next = if (on) flow.value + id else flow.value - id
-        if (next == flow.value) return
+        if (next == flow.value || refused()) return
         val edit = prefs.edit()
         setIds(key, flow, next, edit)
         edit.apply()

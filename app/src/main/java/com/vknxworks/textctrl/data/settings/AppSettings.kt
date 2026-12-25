@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -16,8 +15,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
+import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "textctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "textctrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -154,12 +155,21 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val plainSms = booleanPreferencesKey("plain_sms")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
+    /** The settings file. While it can't be read, notifications tell nothing and nothing is fetched or shared by itself. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/textctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.notificationContent] = NotificationContent.NOTHING.name
+        it[K.autoDownloadMms] = false
+        it[K.groupAsMms] = false
+    }
+
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
 
     /** The stored settings, without [settings]' placeholder defaults at start-up. */
-    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }
+    val stored: Flow<AppSettings> = safe.dataOrCautious.map { it.toSettings() }
 
     private fun Preferences.toSettings() = AppSettings(
         theme = enumOr(this[K.theme], ThemeChoice.SYSTEM),
@@ -186,8 +196,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         plainSms = this[K.plainSms] ?: false,
     )
 
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+    /** Saves a change. False when that isn't possible: then nothing changed. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean = try {
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor
@@ -214,6 +225,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             // Bubbles were removed in 0.6.3; forget their old setting.
             p.remove(K.bubbles)
         }
+        true
+    } catch (_: IOException) {
+        false
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
