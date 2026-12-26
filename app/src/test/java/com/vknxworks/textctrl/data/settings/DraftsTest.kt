@@ -16,15 +16,19 @@ class DraftsTest {
         var chats: Set<Long> = emptySet()
         override fun read(name: String): String? = map[name]
         override fun ids(): Set<Long> = chats
-        override fun write(puts: Map<String, String>, removes: Set<String>, ids: Set<Long>, now: Boolean) {
+        var full = false
+        override fun write(puts: Map<String, String>, removes: Set<String>, ids: Set<Long>, now: Boolean): Boolean {
+            if (full && now) return false
             removes.forEach { map.remove(it) }
             map.putAll(puts)
             chats = ids
+            return true
         }
     }
 
     /** Stands in for the app lock: "vault1:" + the reversed text; [open] false is a locked app. */
     private class Pin(override var enabled: Boolean = false, var open: Boolean = true) : PinLayer {
+        override val isOpen get() = open
         override fun isSealed(value: String) = value.startsWith("vault1:")
         override fun seal(plain: String): String? = if (open) "vault1:" + plain.reversed() else null
         override fun open(sealed: String): String? = if (open) sealed.removePrefix("vault1:").reversed() else null
@@ -76,11 +80,52 @@ class DraftsTest {
         val drafts = Drafts(slots, Pin(enabled = true)) { held.bytes }
         drafts.save(4, "locked draft")
         val before = HashMap(slots.map)
-        assertFalse(drafts.openFromPin())
+        assertFalse(drafts.openFromPin {})
         assertEquals(before, slots.map)
         held.bytes = key
-        assertTrue(drafts.openFromPin())
+        assertTrue(drafts.openFromPin {})
         assertTrue(SealedText.isSealed(slots.map["draft_4"]!!))
+    }
+
+    /** The app locked itself while the lock was being turned off, or nothing can be saved: every draft stays, and the lock too. */
+    @Test
+    fun theLockStaysOnWhenADraftCantBeOpenedOrSavedJustThen() {
+        val slots = Slots()
+        val pin = Pin(enabled = true)
+        val drafts = Drafts(slots, pin) { key }
+        drafts.save(4, "locked draft")
+        val before = HashMap(slots.map)
+        var off = false
+        pin.open = false
+        assertFalse(drafts.openFromPin { off = true })
+        pin.open = true
+        slots.full = true
+        assertFalse(drafts.openFromPin { off = true })
+        assertFalse(off)
+        assertEquals(before, slots.map)
+        assertEquals(setOf(4L), slots.chats)
+        slots.full = false
+        assertTrue(drafts.openFromPin { off = true; pin.enabled = false; pin.open = false })
+        assertTrue(off)
+        assertEquals("locked draft", drafts.read(4))
+    }
+
+    /** One from an earlier lock, whose key is gone, doesn't keep the lock on for good. */
+    @Test
+    fun aDraftOfAnEarlierLockDoesntKeepTheLockOn() {
+        val slots = Slots()
+        val pin = object : PinLayer {
+            override val enabled = true
+            override val isOpen = true
+            override fun isSealed(value: String) = value.startsWith("vault1:")
+            override fun seal(plain: String) = "vault1:$plain"
+            override fun open(sealed: String): String? = null
+        }
+        slots.map["draft_4"] = "vault1:lost"
+        slots.chats = setOf(4L)
+        var off = false
+        assertTrue(Drafts(slots, pin) { key }.openFromPin { off = true })
+        assertTrue(off)
     }
 
     @Test
@@ -231,7 +276,7 @@ class DraftsTest {
         assertFalse(drafts.needsRecovery(3))
         // Lock off again: sealed with the data key.
         pin.open = true
-        drafts.openFromPin()
+        drafts.openFromPin {}
         pin.enabled = false
         for (id in 1L..3L) assertTrue(SealedText.isSealed(slots.map["draft_$id"]!!))
         assertEquals("one", drafts.read(1))

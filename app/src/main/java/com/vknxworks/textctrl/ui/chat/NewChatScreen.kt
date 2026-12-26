@@ -59,7 +59,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -226,14 +225,14 @@ fun NewChatScreen(forward: Boolean) {
             }
         }
         if (picked.isNotEmpty()) {
+            val start = if (picked.size == 1) stringResource(R.string.new_chat_start_one, picked[0].name)
+            else pluralStringResource(R.plurals.new_chat_start_group, picked.size, picked.size)
             ExtendedFloatingActionButton(
                 onClick = { open(picked.map { it.number }) },
-                icon = { Icon(Icons.AutoMirrored.Filled.ArrowForward, null) },
+                // The label goes on the icon: Material leaves the text of an extended button out of what TalkBack reads.
+                icon = { Icon(Icons.AutoMirrored.Filled.ArrowForward, start) },
                 text = {
-                    Text(
-                        if (picked.size == 1) stringResource(R.string.new_chat_start_one, picked[0].name)
-                        else pluralStringResource(R.plurals.new_chat_start_group, picked.size, picked.size),
-                    )
+                    Text(start)
                 },
                 shape = CtrlButtonShape,
                 elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),

@@ -97,7 +97,6 @@ import com.vknxworks.textctrl.ui.components.PillButton
 import com.vknxworks.textctrl.ui.components.dayAndTime
 import com.vknxworks.textctrl.ui.components.ctrlFieldColors
 import com.vknxworks.textctrl.ui.components.runTask
-import com.vknxworks.textctrl.ui.components.shortTime
 import com.vknxworks.textctrl.ui.components.topDivider
 import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.lock.ForgotPinDialogs
@@ -313,7 +312,10 @@ fun HiddenChatsScreen() {
     } else if (!showingList) {
         // The PIN screens are kept out of screenshots, like the app lock's.
         SecureScreen()
+        // A new PIN is being saved: leaving wouldn't stop that.
+        val saving = busy && (step == HiddenStep.REPEAT || step == HiddenStep.CHANGE_REPEAT)
         BackHandler {
+            if (saving) return@BackHandler
             if (step == HiddenStep.CHANGE || step == HiddenStep.CHANGE_REPEAT) { step = HiddenStep.UNLOCK; pin = "" } else nav.back()
         }
         PinPadScreen(
@@ -321,6 +323,7 @@ fun HiddenChatsScreen() {
             message = when {
                 lockout > 0 -> stringResource(R.string.lock_too_many, ((lockout + 999) / 1000).toInt())
                 message != null -> message!!
+                saving -> stringResource(R.string.lock_saving)
                 step == HiddenStep.UNLOCK -> stringResource(R.string.hidden_enter_pin)
                 step == HiddenStep.CHOOSE -> stringResource(R.string.hidden_choose_intro, LockVault.PIN_MIN)
                 step == HiddenStep.CHANGE -> stringResource(R.string.lock_change_intro, LockVault.PIN_MIN)
@@ -346,7 +349,7 @@ fun HiddenChatsScreen() {
                 if (step == HiddenStep.UNLOCK && vault.enabled) {
                     TextButton(onClick = { scope.launch { forgetting = firstForgotStep(vault) } }) { Text(stringResource(R.string.lock_forgot)) }
                 }
-                TextButton(onClick = { if (step == HiddenStep.CHANGE || step == HiddenStep.CHANGE_REPEAT) { step = HiddenStep.UNLOCK; pin = "" } else nav.back() }) {
+                TextButton(enabled = !saving, onClick = { if (step == HiddenStep.CHANGE || step == HiddenStep.CHANGE_REPEAT) { step = HiddenStep.UNLOCK; pin = "" } else nav.back() }) {
                     Text(stringResource(R.string.lock_cancel))
                 }
             },
@@ -386,12 +389,17 @@ fun HiddenChatsScreen() {
             onDismiss = { stopping = false },
         ) {
             stopping = false
-            if (c.chats.unhideAll()) {
-                vault.disable()
+            val failed = when {
+                !c.chats.unhideAll() -> R.string.hidden_stop_failed
+                // The chats are back in Chats; the PIN of this page is still there, and "stop" can be tapped again.
+                runCatching { vault.disable() }.isFailure -> R.string.lock_off_failed
+                else -> null
+            }
+            if (failed == null) {
                 c.closeHidden()
                 nav.back()
             } else {
-                android.widget.Toast.makeText(context, R.string.hidden_stop_failed, android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, failed, android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }

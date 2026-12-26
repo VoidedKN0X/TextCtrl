@@ -286,7 +286,8 @@ fun ChatsScreen() {
                 ExtendedFloatingActionButton(
                     onClick = { nav.newChat() },
                     expanded = expandedFab,
-                    icon = { Icon(Icons.Outlined.Add, null, Modifier.size(20.dp)) },
+                    // The label goes on the icon: Material leaves the text of an extended button out of what TalkBack reads.
+                    icon = { Icon(Icons.Outlined.Add, stringResource(R.string.new_chat), Modifier.size(20.dp)) },
                     text = { Text(stringResource(R.string.new_chat)) },
                     shape = CtrlButtonShape,
                     containerColor = CtrlColors.Accent,

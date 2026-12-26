@@ -9,13 +9,14 @@ interface DraftSlots {
     /** The chats that have a draft. */
     fun ids(): Set<Long>
 
-    /** Stores [puts], removes [removes] and sets the chats with a draft to [ids], all in one write. */
-    fun write(puts: Map<String, String>, removes: Set<String>, ids: Set<Long>, now: Boolean)
+    /** Stores [puts], removes [removes] and sets the chats with a draft to [ids], all in one write. With [now], false: not saved. */
+    fun write(puts: Map<String, String>, removes: Set<String>, ids: Set<Long>, now: Boolean): Boolean
 }
 
 /** The app lock's own encryption of drafts (the vault key, only in memory while unlocked). */
 interface PinLayer {
     val enabled: Boolean
+    val isOpen: Boolean
     fun isSealed(value: String): Boolean
     fun seal(plain: String): String?
     fun open(sealed: String): String?
@@ -191,11 +192,12 @@ class Drafts(
     }
 
     /**
-     * The app lock goes off (while unlocked): drafts leave its key, and are sealed with the data key instead. False, with
-     * nothing changed, when there is no data key now: the lock's key would go and take them along.
+     * The app lock goes off (while unlocked): drafts leave its key, are sealed with the data key instead, and then [lockOff]
+     * takes the lock off, before another draft can be sealed with it. False, with the lock still on, when there is no data
+     * key now, the app locked meanwhile, or they can't be saved: the lock's key would go and take them along.
      */
     @Synchronized
-    fun openFromPin(): Boolean {
+    fun openFromPin(lockOff: () -> Unit): Boolean {
         if (dataKey() == null && slots.ids().any { id -> slots.read(name(id))?.let(pin::isSealed) == true }) return false
         val puts = HashMap<String, String>()
         val removes = HashSet<String>()
@@ -203,10 +205,13 @@ class Drafts(
             val raw = slots.read(name(id)) ?: continue
             if (pin.isSealed(raw)) {
                 val plain = pin.open(raw)
-                if (plain != null) puts[name(id)] = sealRest(plain) ?: return false else removes += name(id)
+                // One that this lock can't open belongs to an earlier one, and that key is gone. Not when it only locked.
+                if (plain != null) puts[name(id)] = sealRest(plain) ?: return false else if (pin.isOpen) removes += name(id) else return false
             }
         }
-        slots.write(puts, removes, slots.ids(), now = true)
+        if (!pin.isOpen) return false
+        if ((puts.isNotEmpty() || removes.isNotEmpty()) && !slots.write(puts, removes, slots.ids(), now = true)) return false
+        lockOff()
         return true
     }
 

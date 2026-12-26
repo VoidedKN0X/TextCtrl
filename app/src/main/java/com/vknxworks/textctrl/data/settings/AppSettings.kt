@@ -12,6 +12,9 @@ import com.vknxworks.textctrl.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -199,6 +202,11 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     /** The saved settings, or null while they can't be read ([own]). */
     suspend fun known(): AppSettings? = safe.own()?.toSettings()
 
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.textctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
     /** Saves a change. False when that isn't possible: then nothing changed. */
     suspend fun update(transform: (AppSettings) -> AppSettings): Boolean = try {
         safe.edit { p ->
@@ -230,6 +238,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         }
         true
     } catch (_: IOException) {
+        if (!safe.unreadable.value) _notSaved.tryEmit(Unit)
         false
     }
 

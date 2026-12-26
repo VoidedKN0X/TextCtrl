@@ -56,7 +56,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -72,6 +71,7 @@ import com.vknxworks.textctrl.container
 import com.vknxworks.textctrl.ui.chat.ChatScreen
 import com.vknxworks.textctrl.ui.chat.NewChatScreen
 import com.vknxworks.textctrl.ui.chats.ArchivedScreen
+import com.vknxworks.textctrl.ui.components.NotSavedNotice
 import com.vknxworks.textctrl.ui.components.SettingsNotice
 import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.chats.ChatsScreen
@@ -103,6 +103,7 @@ fun AppRoot() {
     Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         if (!c.isDefaultSmsApp || !c.setupDone) SetupScreen() else MainScaffold()
         if (!c.vault.enabled || AppLock.unlocked) SettingsNotice(c.settings.safe)
+        NotSavedNotice(c.settings.notSaved)
     }
 }
 

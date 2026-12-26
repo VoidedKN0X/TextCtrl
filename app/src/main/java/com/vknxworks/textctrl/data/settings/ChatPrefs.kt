@@ -376,16 +376,19 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
         object : DraftSlots {
             override fun read(name: String): String? = prefs.getString(name, null)
             override fun ids(): Set<Long> = _drafts.value
-            override fun write(puts: Map<String, String>, removes: Set<String>, ids: Set<Long>, now: Boolean) {
+            override fun write(puts: Map<String, String>, removes: Set<String>, ids: Set<Long>, now: Boolean): Boolean {
                 val edit = prefs.edit()
                 for (name in removes) edit.remove(name)
                 for ((name, value) in puts) edit.putString(name, value)
                 setIds(K_DRAFTS, _drafts, ids, edit)
-                if (now) edit.commit() else edit.apply()
+                if (now) return edit.commit()
+                edit.apply()
+                return true
             }
         },
         object : PinLayer {
             override val enabled: Boolean get() = vault.enabled
+            override val isOpen: Boolean get() = vault.isOpen
             override fun isSealed(value: String): Boolean = LockVault.isSealed(value)
             override fun seal(plain: String): String? = vault.seal(plain)
             override fun open(sealed: String): String? = vault.open(sealed)
@@ -451,10 +454,11 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     /** The app lock went on: encrypt every draft with its key. */
     fun sealDrafts() = draftBox.sealForPin()
 
-    /** The app lock goes off (while unlocked): drafts leave its key for the data key. False: not possible now, nothing changed. */
-    fun unsealDrafts(): Boolean {
+    /** The app lock goes off (while unlocked): drafts leave its key for the data key, then [lockOff]. False: not possible now, the lock is still on. */
+    fun unsealDrafts(lockOff: () -> Unit): Boolean {
         if (draftKey == null) retryDraftKey()
-        return draftBox.openFromPin()
+        // They can't be read, so nobody knows whether one is sealed.
+        return !prefs.unreadable && draftBox.openFromPin(lockOff)
     }
 
     /** The PIN was reset: drafts encrypted with the old key can't be read any more. */

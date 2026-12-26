@@ -290,7 +290,7 @@
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. TextCtrl schließt sich und startet wie frisch installiert.</string>
     <string name="lock_erase_confirm">Alles löschen</string>
-    <string name="lock_erase_failed">Android hat nichts gelöscht. Versuche es erneut oder lösche den Speicher von TextCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_forgot_confirm">Bestätigen und zurücksetzen</string>
     <string name="lock_reset_prompt_title">App-Sperre von TextCtrl zurücksetzen</string>
     <string name="lock_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist</string>
@@ -304,7 +304,9 @@
     <string name="lock_repeat_pin">Gib dieselbe PIN noch einmal ein</string>
     <string name="lock_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es noch einmal.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
     <string name="lock_ok">OK</string>
@@ -760,7 +762,6 @@
     <string name="hidden_key_lost_screen_lock">Bestätige mit der Displaysperre deines Smartphones, dass du es bist, und wähle dann eine neue PIN. Es darf dieselbe sein.</string>
     <string name="hidden_use_screen_lock">Displaysperre verwenden</string>
     <string name="hidden_renew_prompt">Neue PIN für deine verborgenen Chats</string>
-    <string name="lock_disable_failed">Die App-Sperre bleibt an: Der sichere Speicher des Smartphones antwortet nicht, deshalb können deine Entwürfe ohne sie nicht verschlüsselt werden. Versuche es gleich noch einmal.</string>
     <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
     <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
     <string name="settings_unreadable_try_again">Erneut versuchen</string>
@@ -770,6 +771,7 @@
     <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="setting_not_saved">Nicht gespeichert: Der Speicher ist vielleicht voll.</string>
     <string name="chats_unreadable">Was TextCtrl über deine Chats speichert, kann nicht gelesen werden</string>
     <string name="chats_unreadable_body">Die Datei mit deinen verborgenen, angehefteten, archivierten und stummen Chats, Sternen und Entwürfen ist beschädigt, die Kopie ebenso. Deine Nachrichten sind nicht betroffen. Solange die Datei nicht gelesen werden kann, wird kein Chat aufgelistet, weil sich nicht feststellen lässt, welche du verborgen hast. Benachrichtigungen zeigen keine Namen oder Texte, und nichts wird automatisch gelöscht.\n\nDu kannst ohne sie neu beginnen. Verborgene Chats sind dann sichtbar, und das automatische Löschen wird ausgeschaltet, auch in den Einstellungen. Die beschädigte Datei wird aufbewahrt.</string>
     <string name="chats_unreadable_start">Neu beginnen und alle Chats zeigen</string>

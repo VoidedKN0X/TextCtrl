@@ -12,6 +12,7 @@ import com.vknxworks.textctrl.data.files.CacheFiles
 import com.vknxworks.textctrl.data.filters.Filters
 import com.vknxworks.textctrl.data.filters.RuleFiles
 import com.vknxworks.textctrl.data.lock.LockReset
+import com.vknxworks.textctrl.data.lock.LockStillOnException
 import com.vknxworks.textctrl.data.lock.LockVault
 import com.vknxworks.textctrl.data.schedule.Cleaner
 import com.vknxworks.textctrl.data.schedule.Scheduler
@@ -138,10 +139,18 @@ class AppContainer(val context: Context) {
         notifier.removeAllShortcuts()
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): drafts are encrypted with the app's own key from then on. */
-    suspend fun disableLock() {
-        check(withContext(Dispatchers.IO) { chats.unsealDrafts() }) { "no key for the drafts" }
-        vault.disable()
+    /**
+     * Turns the app lock off (after the PIN was confirmed): drafts are encrypted with the app's own key from then on. Throws,
+     * still on, when that isn't possible now: they would be lost with the lock.
+     */
+    suspend fun disableLock() = withContext(Dispatchers.IO) {
+        try {
+            if (!chats.unsealDrafts(vault::disable)) throw LockStillOnException()
+        } catch (e: Exception) {
+            // Still on: what was opened is sealed again at once, or at the next unlock.
+            runCatching { chats.sealDrafts() }
+            throw e
+        }
     }
 
     /**

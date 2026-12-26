@@ -290,7 +290,7 @@
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. TextCtrl se ferme et redémarre comme après l\'installation.</string>
     <string name="lock_erase_confirm">Tout effacer</string>
-    <string name="lock_erase_failed">Android n\'a rien effacé. Réessayez, ou effacez le stockage de TextCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="lock_forgot_confirm">Confirmer et réinitialiser</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de TextCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité</string>
@@ -304,7 +304,9 @@
     <string name="lock_repeat_pin">Saisissez à nouveau le même code</string>
     <string name="lock_too_easy">Trop facile à deviner. Choisissez un code moins évident.</string>
     <string name="lock_mismatch">Les codes ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code. Réessayez.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_next">Suivant</string>
     <string name="lock_done">Terminé</string>
     <string name="lock_ok">OK</string>
@@ -760,7 +762,6 @@
     <string name="hidden_key_lost_screen_lock">Confirmez votre identité avec le verrouillage d\'écran du téléphone, puis choisissez un nouveau code PIN. Il peut être le même.</string>
     <string name="hidden_use_screen_lock">Utiliser le verrouillage d\'écran</string>
     <string name="hidden_renew_prompt">Nouveau code PIN pour vos discussions masquées</string>
-    <string name="lock_disable_failed">Le verrou reste activé : le stockage sécurisé du téléphone ne répond pas, vos brouillons ne peuvent donc pas être chiffrés sans lui. Réessayez dans un instant.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
     <string name="settings_unreadable_try_again">Réessayer</string>
@@ -770,6 +771,7 @@
     <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
     <string name="chats_unreadable">Ce que TextCtrl conserve sur vos discussions ne peut pas être lu</string>
     <string name="chats_unreadable_body">Le fichier de vos discussions masquées, épinglées, archivées et muettes, de vos étoiles et de vos brouillons est endommagé, et sa copie aussi. Vos messages ne sont pas touchés. Tant que le fichier ne peut pas être lu, aucune discussion n\'est affichée, car on ne sait pas lesquelles vous avez masquées. Les notifications ne montrent ni nom ni texte, et rien n\'est supprimé automatiquement.\n\nVous pouvez recommencer sans lui. Les discussions masquées sont alors visibles, et la suppression automatique est désactivée, aussi dans les réglages. Le fichier endommagé est conservé.</string>
     <string name="chats_unreadable_start">Recommencer et afficher toutes les discussions</string>

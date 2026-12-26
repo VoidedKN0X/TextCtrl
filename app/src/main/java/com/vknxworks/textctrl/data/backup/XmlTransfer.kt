@@ -347,6 +347,7 @@ class XmlTransfer(
         val cr = context.contentResolver
         var sms = 0
         var mms = 0
+        var begun = false
         try {
             val smsCount = cr.query(MessageStore.SMS_URI, arrayOf("_id"), "type != 3", null, null)?.use { it.count } ?: 0
             val mmsCount = cr.query(MessageStore.MMS_URI, arrayOf("_id"), "m_type IN (128, 132)", null, null)?.use { it.count } ?: 0
@@ -358,6 +359,7 @@ class XmlTransfer(
             val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM)
             cr.openOutputStream(target, "wt").use { raw ->
                 raw ?: throw IOException(str(R.string.xml_cant_write))
+                begun = true
                 val out = BufferedOutputStream(raw, 64 * 1024)
                 val x = Xml.newSerializer()
                 x.setOutput(out, "UTF-8")
@@ -502,7 +504,7 @@ class XmlTransfer(
             _state.value = XmlState.Done(importing = false, sms = sms, mms = mms)
         } catch (e: Throwable) {
             // Half a file would look like a complete export: remove it. Also when there was no memory left.
-            runCatching { android.provider.DocumentsContract.deleteDocument(cr, target) }
+            discard(cr, target, begun)
             _state.value = if (e is kotlinx.coroutines.CancellationException) XmlState.Idle
             else XmlState.Failed((e as? Exception)?.message ?: str(R.string.xml_failed))
             if (e is kotlinx.coroutines.CancellationException) throw e

@@ -275,7 +275,7 @@
     <string name="lock_erase_sure_title">Definitief wissen?</string>
     <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. TextCtrl sluit en begint alsof het net geïnstalleerd is.</string>
     <string name="lock_erase_confirm">Alles wissen</string>
-    <string name="lock_erase_failed">Android heeft niets gewist. Probeer het opnieuw, of wis de opslag van TextCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="lock_forgot_confirm">Bevestigen en resetten</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van TextCtrl resetten</string>
     <string name="lock_reset_prompt_subtitle">Gebruik de schermvergrendeling van je telefoon om te bevestigen dat jij het bent</string>
@@ -289,7 +289,9 @@
     <string name="lock_repeat_pin">Voer dezelfde pincode nog eens in</string>
     <string name="lock_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="lock_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
+    <string name="lock_saving">Opslaan…</string>
     <string name="lock_save_failed">De pincode kon niet bewaard worden. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
     <string name="lock_ok">OK</string>
@@ -724,7 +726,6 @@
     <string name="hidden_key_lost_screen_lock">Bevestig met de schermvergrendeling van je telefoon dat jij het bent en kies daarna een nieuwe pincode. Het mag dezelfde zijn.</string>
     <string name="hidden_use_screen_lock">Schermvergrendeling gebruiken</string>
     <string name="hidden_renew_prompt">Nieuwe pincode voor je verborgen chats</string>
-    <string name="lock_disable_failed">Het slot blijft aan: de beveiligde opslag van de telefoon antwoordt niet, dus je concepten kunnen zonder het slot niet versleuteld worden. Probeer het straks opnieuw.</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
     <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
     <string name="settings_unreadable_try_again">Opnieuw proberen</string>
@@ -734,6 +735,7 @@
     <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="setting_not_saved">Niet opgeslagen: de opslag is misschien vol.</string>
     <string name="chats_unreadable">Wat TextCtrl over je chats bewaart, kan niet gelezen worden</string>
     <string name="chats_unreadable_body">Het bestand met je verborgen, vastgemaakte, gearchiveerde en gedempte chats, sterren en concepten is beschadigd, en de kopie ook. Met je berichten is niets gebeurd. Zolang het bestand niet gelezen kan worden, staat er geen enkele chat in de lijst, want het is niet bekend welke je verborg. Meldingen tonen geen namen of teksten en er wordt niets automatisch verwijderd.\n\nJe kunt zonder dat bestand opnieuw beginnen. Chats die je verborg zijn dan zichtbaar, en automatisch verwijderen wordt uitgeschakeld, ook bij Instellingen. Het beschadigde bestand wordt bewaard.</string>
     <string name="chats_unreadable_start">Opnieuw beginnen en alle chats tonen</string>

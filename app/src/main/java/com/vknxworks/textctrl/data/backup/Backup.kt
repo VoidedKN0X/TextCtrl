@@ -105,13 +105,16 @@ class Backup(
 
     suspend fun export(target: Uri, password: CharArray) = withContext(Dispatchers.IO) {
         _state.value = BackupState.Running(restoring = false, done = 0)
+        var begun = false
         try {
             var count = 0
+            // Before the file is opened, which empties it: a backup you made before stays when the texts can't be read.
+            val sms = readSms()
             context.contentResolver.openOutputStream(target, "wt").use { raw ->
                 raw ?: throw IOException(str(R.string.backup_cant_write))
+                begun = true
                 val sealed = SealingOutputStream(raw, password)
                 ZipOutputStream(sealed).use { zip ->
-                    val sms = readSms()
                     zip.putNextEntry(ZipEntry("sms.json"))
                     zip.write(json.encodeToString(ListSerializer(SmsRecord.serializer()), sms).toByteArray())
                     zip.closeEntry()
@@ -133,7 +136,7 @@ class Backup(
             }
             _state.value = BackupState.Done(restoring = false, count = count)
         } catch (e: Exception) {
-            runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, target) }
+            discard(context.contentResolver, target, begun)
             _state.value = BackupState.Failed(e.message ?: str(R.string.backup_failed))
         } finally {
             password.fill(' ')
@@ -146,7 +149,8 @@ class Backup(
             MessageStore.SMS_URI,
             arrayOf("address", "body", "date", "date_sent", "type", "read", "status"),
             "type != 3", null, "date ASC",
-        )?.use { c ->
+        ).use { c ->
+            c ?: throw IOException(str(R.string.backup_failed))
             while (c.moveToNext()) {
                 out += SmsRecord(
                     address = c.getString(0).orEmpty(),

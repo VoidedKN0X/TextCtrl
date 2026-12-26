@@ -4,6 +4,18 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.11 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A backup or export that can't start leaves the file you picked alone.** When you picked an earlier backup and TextCtrl couldn't open it to write, or couldn't read your text messages, it deleted that backup. Once writing has begun the earlier backup is gone, also when it then fails. Found by reading the code.
+- **A draft in a chat can't be lost when the app lock goes off.** When TextCtrl locked itself just then, or the draft couldn't be saved, it was deleted. Now it is kept, and the lock stays on when something couldn't be saved. Found by reading the code, not seen on a phone.
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into TextCtrl.
+- The round buttons for a new chat have a name for TalkBack.
+- A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+
 ## v0.18.10 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up filter, stand-in messages and a stand-in for a phone whose secure storage is busy, without internet, never as the SMS app, and without a crash. By tapping: exporting the filters while Android doesn't give the blocked numbers, where 0.18.9 said "Exported" and this version says "Exported, but without the blocked numbers"; the page with blocked numbers, which says that only your SMS app may read them; the page with filters while they can't be opened, which says so and no longer "No filters yet", and shows the filter again by itself once the storage answers, also after a restart; updating from 0.18.9 with the app lock on, where the filter stayed; and turning the lock off and on again. **Only read in the code:** what an export says when filters can't be opened, that a settings file waits for your settings, and what a backup says when Android closed TextCtrl behind the file page. **Not tried:** real text messages, and a real fingerprint.

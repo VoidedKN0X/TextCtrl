@@ -291,7 +291,7 @@
     <string name="lock_erase_sure_title">Erase it for good?</string>
     <string name="lock_erase_sure_body">This can\'t be undone. TextCtrl closes and starts as if it was just installed.</string>
     <string name="lock_erase_confirm">Erase everything</string>
-    <string name="lock_erase_failed">Android didn\'t erase anything. Try again, or clear TextCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="lock_forgot_confirm">Confirm and reset</string>
     <string name="lock_reset_prompt_title">Reset TextCtrl\'s app lock</string>
     <string name="lock_reset_prompt_subtitle">Use your phone\'s screen lock to confirm it\'s you</string>
@@ -305,7 +305,9 @@
     <string name="lock_repeat_pin">Enter the same PIN again</string>
     <string name="lock_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_saving">Saving…</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>
     <string name="lock_ok">OK</string>
@@ -761,7 +763,6 @@
     <string name="hidden_key_lost_screen_lock">Confirm it\'s you with your phone\'s screen lock, then choose a new PIN. It can be the same one.</string>
     <string name="hidden_use_screen_lock">Use the screen lock</string>
     <string name="hidden_renew_prompt">New PIN for your hidden chats</string>
-    <string name="lock_disable_failed">The app lock stays on: the phone\'s secure storage doesn\'t answer, so your drafts can\'t be encrypted without it. Try again in a moment.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
     <string name="settings_unreadable_try_again">Try again</string>
@@ -771,6 +772,7 @@
     <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
+    <string name="setting_not_saved">Not saved: your phone\'s storage may be full.</string>
     <string name="chats_unreadable">What TextCtrl keeps about your chats can\'t be read</string>
     <string name="chats_unreadable_body">The file with your hidden, pinned, archived and muted chats, stars and drafts is damaged, and so is its copy. Your messages are not affected. Until the file can be read, no chat is listed, because it can\'t be told which ones you hid, notifications show no names or texts, and nothing is deleted automatically.\n\nYou can start again without it. Chats you hid are then visible, and automatic deletion is turned off, also in Settings. The damaged file is kept.</string>
     <string name="chats_unreadable_start">Start again and show all chats</string>

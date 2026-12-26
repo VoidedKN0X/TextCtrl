@@ -4,7 +4,6 @@ import com.vknxworks.textctrl.ui.theme.PulseAccent
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +40,6 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.SimCard
-import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -93,7 +91,6 @@ import com.vknxworks.textctrl.ui.components.TextInputDialog
 import com.vknxworks.textctrl.ui.components.runTask
 import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.lock.PinRequest
-import com.vknxworks.textctrl.ui.lock.findActivity
 import com.vknxworks.textctrl.ui.nav.BlockedRoute
 import com.vknxworks.textctrl.ui.nav.FiltersRoute
 import com.vknxworks.textctrl.ui.nav.SpamRoute
@@ -341,24 +338,7 @@ private fun SettingsContent() {
                         icon = Icons.Outlined.Fingerprint,
                         enabled = bioAvailable || c.vault.biometricEnabled,
                     ) { on ->
-                        if (!on) {
-                            c.vault.disableBiometric()
-                        } else {
-                            val activity = context.findActivity() ?: return@GroupSwitch
-                            val failed = context.getString(R.string.lock_fingerprint_setup_failed)
-                            val cipher = c.vault.biometricEnrolCipher() ?: run {
-                                Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
-                                return@GroupSwitch
-                            }
-                            AppLock.biometricPrompt(
-                                activity,
-                                context.getString(R.string.lock_fingerprint_enable_title),
-                                context.getString(R.string.lock_fingerprint_enable_subtitle),
-                                cipher,
-                            ) { unlocked ->
-                                if (!c.vault.finishBiometricEnrol(unlocked)) Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
-                            }
-                        }
+                        if (!on) c.vault.disableBiometric() else AppLock.request = PinRequest.FINGERPRINT
                     }
                     GroupChoice(
                         stringResource(R.string.lock_again),
