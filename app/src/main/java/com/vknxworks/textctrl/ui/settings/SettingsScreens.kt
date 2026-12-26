@@ -123,6 +123,8 @@ import com.vknxworks.textctrl.ui.nav.StarredRoute
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Opacity
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.TextFormat
 import androidx.compose.material.icons.outlined.StarBorder
 
@@ -284,6 +286,20 @@ private fun SettingsContent() {
                     s.textSize,
                     icon = Icons.Outlined.FormatSize,
                 ) { v -> update { it.copy(textSize = v) } }
+                GroupSwitch(
+                    stringResource(R.string.pulse_wallpaper),
+                    stringResource(R.string.pulse_wallpaper_subtitle),
+                    checked = PulseAccent.enabled,
+                    icon = Icons.Outlined.Palette,
+                    onChange = { PulseAccent.set(it) },
+                )
+                GroupSwitch(
+                    stringResource(R.string.island_reduce_transparency),
+                    stringResource(R.string.island_reduce_transparency_subtitle),
+                    checked = PulseAccent.reduceTransparency,
+                    icon = Icons.Outlined.Opacity,
+                    onChange = { PulseAccent.changeReduceTransparency(it) },
+                )
             }
 
             Group(stringResource(R.string.group_chat_list), footer = stringResource(R.string.swipe_footer)) {
@@ -301,20 +317,6 @@ private fun SettingsContent() {
                 ) { v -> update { it.copy(swipeLeft = v) } }
             }
 
-            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
-                GroupSwitch(
-                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
-                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
-                    checked = PulseAccent.enabled,
-                    onChange = { PulseAccent.set(it) },
-                )
-                GroupSwitch(
-                    androidx.compose.ui.res.stringResource(R.string.island_reduce_transparency),
-                    androidx.compose.ui.res.stringResource(R.string.island_reduce_transparency_subtitle),
-                    checked = PulseAccent.reduceTransparency,
-                    onChange = { PulseAccent.changeReduceTransparency(it) },
-                )
-            }
             Group(stringResource(R.string.group_privacy), footer = stringResource(R.string.privacy_footer)) {
                 val lockOn = c.vault.enabled
                 GroupSwitch(

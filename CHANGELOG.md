@@ -15,6 +15,7 @@ Not checked on a phone yet.
 - The round buttons for a new chat have a name for TalkBack.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- **The explanations in Settings are no longer cut off** after three lines, as under "App lock". The two groups called "Appearance" are one.
 
 ## v0.18.10 (2026-12-25)
 

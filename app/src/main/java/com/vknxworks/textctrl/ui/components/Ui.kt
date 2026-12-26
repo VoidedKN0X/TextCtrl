@@ -148,6 +148,8 @@ private fun GroupRowContent(
     titleColor: Color,
     trailing: (@Composable () -> Unit)?,
     showChevron: Boolean,
+    // A row can show a name or a filter of yours; only the app's own text has no limit.
+    subtitleMaxLines: Int = 12,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
@@ -164,7 +166,7 @@ private fun GroupRowContent(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
-                    maxLines = 3,
+                    maxLines = subtitleMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -213,6 +215,7 @@ fun GroupSwitch(
             if (enabled) CtrlColors.Text else CtrlColors.Inactive,
             trailing = { CtrlSwitch(checked, onCheckedChange = null, enabled = enabled) },
             showChevron = false,
+            subtitleMaxLines = Int.MAX_VALUE,
         )
     }
 }
