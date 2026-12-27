@@ -55,6 +55,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.textctrl.R
 import com.vknxworks.textctrl.container
+import com.vknxworks.textctrl.data.backup.CHOSEN_READ_MS
+import com.vknxworks.textctrl.data.backup.discard
+import com.vknxworks.textctrl.data.backup.writeChosen
 import com.vknxworks.textctrl.data.settings.BubbleColor
 import com.vknxworks.textctrl.data.settings.NotificationContent
 import com.vknxworks.textctrl.data.settings.SettingField
@@ -87,11 +90,13 @@ import com.vknxworks.textctrl.ui.theme.CtrlColors
 import com.vknxworks.textctrl.ui.theme.CtrlType
 import com.vknxworks.textctrl.ui.theme.Gutter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.withTimeoutOrNull
 
 // ======================================================================== starred messages
 
@@ -398,24 +403,24 @@ fun SettingsFileSection() {
 
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        // A file without what can't be read would look like a whole one.
-        val missing = when {
-            c.settings.safe.unreadable.value -> R.string.settings_unreadable
-            c.snippets.unreadable.value -> R.string.snippets_unreadable
-            else -> null
-        }
-        if (missing != null) {
-            message = context.getString(R.string.settings_file_export_failed) + "\n\n" + context.getString(missing)
-            return@rememberLauncherForActivityResult
-        }
         scope.launch {
+            // Android may have ended TextCtrl behind the file page: the signature and quick replies are read a moment later.
+            withTimeoutOrNull(CHOSEN_READ_MS) { c.snippets.state.first { it != null } }
+            // A file without what can't be read would look like a whole one.
+            val missing = when {
+                c.settings.safe.unreadable.value -> R.string.settings_unreadable
+                c.snippets.unreadable.value -> R.string.snippets_unreadable
+                else -> null
+            }
+            if (missing != null) {
+                withContext(Dispatchers.IO) { discard(context.contentResolver, uri, begun = false) }
+                message = context.getString(R.string.settings_file_export_failed) + "\n\n" + context.getString(missing)
+                return@launch
+            }
             val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    val snippets = checkNotNull(c.snippets.state.value)
-                    val text = SettingsFile.export(checkNotNull(c.settings.known()), snippets)
-                    val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
-                    stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                }.isSuccess
+                val text = runCatching { SettingsFile.export(checkNotNull(c.settings.known()), checkNotNull(c.snippets.state.value)) }.getOrNull()
+                if (text == null) discard(context.contentResolver, uri, begun = false)
+                text != null && runCatching { writeChosen(context.contentResolver, uri, text) }.isSuccess
             }
             message = context.getString(if (ok) R.string.settings_file_exported else R.string.settings_file_export_failed)
         }

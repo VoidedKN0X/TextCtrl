@@ -1,5 +1,8 @@
 package com.vknxworks.textctrl.ui.chat
 import kotlinx.coroutines.flow.filterNotNull
+import com.vknxworks.textctrl.data.backup.CHOSEN_READ_MS
+import com.vknxworks.textctrl.data.backup.discard
+import com.vknxworks.textctrl.data.backup.writeChosen
 import com.vknxworks.textctrl.sms.SendException
 import com.vknxworks.textctrl.ui.theme.rememberEgg
 
@@ -154,6 +157,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MAX_ATTACHMENTS = 5
 
@@ -478,16 +482,23 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
     )
     val exportChat = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val numbers = to
-        val names = numbers.associateWith { nameOf(it) }
+        val shown = to.associateWith { nameOf(it) }
         c.runTask {
             val count = withContext(Dispatchers.IO) {
-                val all = c.store.messages(threadId, Int.MAX_VALUE)
-                val file = ChatExport.text(numbers, all, System.currentTimeMillis(), exportWords) { number ->
-                    names[number] ?: names.entries.firstOrNull { Contacts.same(it.key, number) }?.value ?: Contacts.formatNumber(number)
+                val (all, file) = try {
+                    val all = c.store.messages(threadId, Int.MAX_VALUE)
+                    // Android may have ended TextCtrl behind the file page: then the numbers and names aren't on the page yet. Without them the messages still count.
+                    val names = shown.ifEmpty {
+                        withTimeoutOrNull(CHOSEN_READ_MS) { runCatching { c.store.threadAddresses(threadId).associateWith { c.contacts.lookup(it).name ?: Contacts.formatNumber(it) } }.getOrNull() }.orEmpty()
+                    }
+                    all to ChatExport.text(names.keys.toList(), all, System.currentTimeMillis(), exportWords) { number ->
+                        names[number] ?: names.entries.firstOrNull { Contacts.same(it.key, number) }?.value ?: Contacts.formatNumber(number)
+                    }
+                } catch (e: Exception) {
+                    discard(context.contentResolver, uri, begun = false)
+                    throw e
                 }
-                val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("no stream")
-                stream.use { it.write(file.toByteArray(Charsets.UTF_8)) }
+                writeChosen(context.contentResolver, uri, file)
                 all.size
             }
             Toast.makeText(context, context.resources.getQuantityString(R.plurals.export_chat_done, count, count), Toast.LENGTH_LONG).show()

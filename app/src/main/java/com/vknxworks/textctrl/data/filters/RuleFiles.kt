@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import com.vknxworks.textctrl.R
+import com.vknxworks.textctrl.data.backup.writeChosen
 import com.vknxworks.textctrl.sms.Blocklist
 import com.vknxworks.textctrl.str
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +25,11 @@ class RuleFiles(private val context: Context, private val filters: Filters, priv
         val noRules = filters.unreadable.value
         val rules = filters.rules.value
         val text = if (csv) RuleTransfer.toCsv(rules, blocked) else RuleTransfer.toJson(rules, blocked)
-        val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException(str(R.string.filters_export_failed))
-        out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        try {
+            writeChosen(context.contentResolver, uri, text)
+        } catch (_: Exception) {
+            throw IOException(str(R.string.filters_export_failed))
+        }
         when {
             noRules && numbers == null -> R.string.filters_exported_without_both
             noRules -> R.string.filters_exported_without_rules

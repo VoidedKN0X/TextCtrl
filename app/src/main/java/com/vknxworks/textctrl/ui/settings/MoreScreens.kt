@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.settings
 import android.widget.Toast
+import com.vknxworks.textctrl.data.backup.discard
 import com.vknxworks.textctrl.ui.components.HiddenGate
 import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import androidx.activity.compose.BackHandler
@@ -516,7 +517,10 @@ fun BackupScreen() {
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val pw = password
         password = null
-        if (uri != null && pw == null) lost() else if (uri != null && pw != null) c.runTask { c.backup.export(uri, pw) } else pw?.fill(' ')
+        if (uri != null && pw == null) {
+            lost()
+            c.appScope.launch(Dispatchers.IO) { discard(context.contentResolver, uri, begun = false) }
+        } else if (uri != null && pw != null) c.runTask { c.backup.export(uri, pw) } else pw?.fill(' ')
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val pw = password

@@ -4,6 +4,14 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.12 (2026-12-27)
+
+Not checked on a phone yet.
+
+### Fixed
+- **An export or backup that can't be written no longer leaves an empty file behind**: a chat, the settings file, your filters, and the message backup when Android ended TextCtrl behind its file page and its password is gone.
+- After Android ended TextCtrl behind its file page, the settings file is still saved, and an exported chat has the names and numbers at its top.
+
 ## v0.18.11 (2026-12-27)
 
 Checked before this release was published, with made-up messages from made-up numbers and without a crash of TextCtrl. **On a Samsung Galaxy S9, with a test copy shrunk like the released one:** updating from 0.18.10 with a PIN, with the chats still there; drafts in two chats, still there after the lock was turned off and on; a wrong PIN and then the right one; the PIN page on its side in German and Dutch with larger text, with the phone turned while typing; "Cancel" and Back while the lock is being turned off and on; a restart; and the encrypted backup, the export to an XML file and the settings file, each saved to a new file and over an older, longer one. A place that refuses to be written: no empty file is left, and an older file picked there stays as it was. **On an Android emulator:** reading a backup back after the messages were deleted; the older files with 0.18.10 for comparison, which deleted the XML file that was picked; a hidden chat, its own PIN and a change of that PIN; the lock while its files can't be written: it stays on, says so and nothing is lost; a setting that can't be saved; fingerprint unlock with a stand-in for the finger; and Chats, Settings and the PIN pages in English, German, French and Dutch, dark with normal text and light with text at twice the size. **Not tried:** sending and receiving with a real SIM card, picture messages, a backup while the messages can't be read, a real fingerprint, and a phone that is really full.
