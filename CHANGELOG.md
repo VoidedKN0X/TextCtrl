@@ -4,7 +4,7 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.18.12 (2026-12-27)
+## v0.18.12 (2026-12-28)
 
 Checked before this release was published, on a Samsung Galaxy S9, with a test copy shrunk like the released one, made-up messages from made-up numbers, and without a crash of TextCtrl: updating from 0.18.11 with a PIN, with the chats still there. An exported chat and the settings file: written whole, and the same when Android ended TextCtrl behind its file page and the PIN was asked in between; the chat had its number at the top. When a made-up storage app refused to be written, TextCtrl said so and left no file behind, and an older file picked there stayed as it was; your filters left no empty file either. The message backup when Android ended TextCtrl behind the file page: no empty file. **Not tried:** a chat with a name from your contacts, a file that breaks off halfway, a real fingerprint, and a phone that is really full.
 
