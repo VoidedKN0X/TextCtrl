@@ -130,7 +130,7 @@ class MessageStore(private val context: Context) {
     private var lastCounts: Map<Long, Long> = emptyMap()
 
     /** Forget which chats have sent messages; the next chat list reads it from scratch. */
-    private fun forgetOutgoing() {
+    fun forgetOutgoing() {
         synchronized(outgoingLock) { outgoingThreads = null }
         mmsAddresses.evictAll()
     }
@@ -526,14 +526,22 @@ class MessageStore(private val context: Context) {
         return n
     }
 
-    /** False when it wasn't there any more. */
-    suspend fun deleteMessage(message: Message): Boolean = withContext(Dispatchers.IO) {
+    suspend fun deleteMessage(message: Message) = withContext(Dispatchers.IO) {
         try {
-            cr.delete(message.uri, null, null) > 0
+            cr.delete(message.uri, null, null)
         } finally {
             forgetOutgoing()
         }
+        Unit
     }
+
+    /** Only the deleting, for [sendAgain]: false when it wasn't there any more. [forgetOutgoing] comes after it. */
+    fun remove(message: Message): Boolean = cr.delete(message.uri, null, null) > 0
+
+    /** Whether it is still there; null when the phone doesn't say. */
+    fun has(message: Message): Boolean? = runCatching {
+        cr.query(message.uri, arrayOf("_id"), null, null, null)?.use { it.moveToFirst() }
+    }.getOrNull()
 
     /** Takes away what was just saved and didn't go. */
     fun delete(uri: Uri) {
@@ -586,12 +594,13 @@ class MessageStore(private val context: Context) {
         return cr.insert(SMS_URI, values)
     }
 
-    fun setSmsType(uri: Uri, type: Int, errorCode: Int = 0) {
+    /** False when it couldn't be changed. */
+    fun setSmsType(uri: Uri, type: Int, errorCode: Int = 0): Boolean {
         val values = ContentValues().apply {
             put(Telephony.Sms.TYPE, type)
             if (errorCode != 0) put(Telephony.Sms.ERROR_CODE, errorCode)
         }
-        runCatching { cr.update(uri, values, null, null) }
+        return runCatching { cr.update(uri, values, null, null) > 0 }.getOrDefault(false)
     }
 
     fun smsType(uri: Uri): Int? =
@@ -601,12 +610,13 @@ class MessageStore(private val context: Context) {
         runCatching { cr.update(uri, ContentValues().apply { put(Telephony.Sms.STATUS, status) }, null, null) }
     }
 
-    fun setMmsBox(uri: Uri, box: Int, messageId: String? = null) {
+    /** False when it couldn't be changed. */
+    fun setMmsBox(uri: Uri, box: Int, messageId: String? = null): Boolean {
         val values = ContentValues().apply {
             put(Telephony.Mms.MESSAGE_BOX, box)
             messageId?.let { put(Telephony.Mms.MESSAGE_ID, it) }
         }
-        runCatching { cr.update(uri, values, null, null) }
+        return runCatching { cr.update(uri, values, null, null) > 0 }.getOrDefault(false)
     }
 
     fun threadOf(uri: Uri): Long? =

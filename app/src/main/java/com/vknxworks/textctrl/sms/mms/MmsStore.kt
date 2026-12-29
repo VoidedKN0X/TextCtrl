@@ -113,8 +113,11 @@ object MmsStore {
         context.contentResolver.insert(Uri.parse("content://mms/$messageId/addr"), values)
     }
 
-    /** The parts of a stored picture message with their bytes, for sending it again. */
-    fun readParts(context: Context, messageId: Long): List<PduPart> {
+    /**
+     * The parts of a stored picture message with their bytes. [whole], for sending it again: a part that can't be read is an
+     * error, instead of being left out.
+     */
+    fun readParts(context: Context, messageId: Long, whole: Boolean = false): List<PduPart> {
         val cr = context.contentResolver
         val out = ArrayList<PduPart>()
         cr.query(
@@ -128,7 +131,7 @@ object MmsStore {
                 if (ct.equals("application/smil", ignoreCase = true)) continue
                 val textual = ct.equals("text/plain", ignoreCase = true)
                 val data = if (textual) c.getString(5).orEmpty().toByteArray(Charsets.UTF_8)
-                else cr.openInputStream(Uri.parse("content://mms/part/$partId"))?.use { it.readBytes() } ?: continue
+                else cr.openInputStream(Uri.parse("content://mms/part/$partId"))?.use { it.readBytes() } ?: if (whole) error("Couldn't read attachment") else continue
                 out += PduPart(
                     contentType = ct,
                     data = data,

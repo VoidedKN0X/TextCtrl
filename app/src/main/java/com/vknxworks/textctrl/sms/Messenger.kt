@@ -314,30 +314,34 @@ class Messenger(
     }
 
     /** Sends a message that couldn't be sent again, as a new message, and removes the failed one (in the order of [sendAgain]). */
-    suspend fun retry(message: Message) = withContext(Dispatchers.IO) {
+    suspend fun retry(message: Message) = toTheEnd {
         val s = settings.stored.first()
         val sub = sims.resolve(message.subId)
         if (message.isMms) {
             val to = store.threadAddresses(message.threadId)
-            val parts = MmsStore.readParts(context, message.id)
+            val parts = MmsStore.readParts(context, message.id, whole = true)
             if (to.isEmpty() || parts.isEmpty()) throw SendException(str(R.string.send_failed))
+            val manager = sims.smsManager(sub)
             val transactionId = newTransactionId()
             val pdu = PduComposer.sendRequest(transactionId, to, null, parts, s.deliveryReports)
             val uri = sendAgain(
                 { saveParts(MessageStore.MESSAGE_BOX_FAILED, transactionId, message.threadId, to, parts, sub) },
-                { store.deleteMessage(message) }, store::delete,
-            ) ?: return@withContext
-            store.setMmsBox(uri, Telephony.Mms.MESSAGE_BOX_OUTBOX)
-            transmitParts(uri, pdu, sims.smsManager(sub))
+                { store.remove(message) }, { store.has(message) }, store::delete,
+            ) ?: return@toTheEnd
+            runCatching { store.forgetOutgoing() }
+            // Without this mark it isn't sent: it would go out and still say "Not sent".
+            if (!store.setMmsBox(uri, Telephony.Mms.MESSAGE_BOX_OUTBOX)) throw SendException(str(R.string.send_failed))
+            transmitParts(uri, pdu, manager)
         } else {
             val uri = sendAgain(
                 {
                     store.insertOutgoingSms(message.address, message.body, sub, message.threadId, s.deliveryReports, Telephony.Sms.MESSAGE_TYPE_FAILED)
                         ?: throw SendException(str(R.string.send_store_failed))
                 },
-                { store.deleteMessage(message) }, store::delete,
-            ) ?: return@withContext
-            store.setSmsType(uri, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+                { store.remove(message) }, { store.has(message) }, store::delete,
+            ) ?: return@toTheEnd
+            runCatching { store.forgetOutgoing() }
+            if (!store.setSmsType(uri, Telephony.Sms.MESSAGE_TYPE_OUTBOX)) throw SendException(str(R.string.send_failed))
             transmitSms(uri, message.address, message.body, sub, s.deliveryReports)
         }
     }
