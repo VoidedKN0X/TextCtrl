@@ -1,4 +1,14 @@
 package com.vknxworks.textctrl.ui.components
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import com.vknxworks.textctrl.ui.theme.LocalCtrlColors
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -457,10 +467,20 @@ fun CtrlAlertDialog(
     text: (@Composable () -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
 ) {
-    BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier, properties = properties) {
+    // In a low window (a phone on its side) icon, title and text scroll together: with large text the title alone left no room for the text.
+    val low = text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+    val room = if (!low) properties else DialogProperties(
+        dismissOnBackPress = properties.dismissOnBackPress,
+        dismissOnClickOutside = properties.dismissOnClickOutside,
+        securePolicy = properties.securePolicy,
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = properties.decorFitsSystemWindows,
+    )
+    BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = if (low) modifier.padding(horizontal = 16.dp) else modifier, properties = room) {
         Surface(shape = CtrlDialogShape, color = CtrlColors.Surface, border = BorderStroke(1.dp, CtrlColors.Outline)) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp)) {
-                if (title != null) {
+                if (title != null && !low) {
                     ProvideTextStyle(MaterialTheme.typography.titleLarge) {
                         CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) {
                             Box(Modifier.padding(bottom = 12.dp)) { title() }
@@ -470,15 +490,38 @@ fun CtrlAlertDialog(
                 if (text != null) {
                     ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
                         CompositionLocalProvider(LocalContentColor provides CtrlColors.Muted) {
-                            Box(Modifier.weight(1f, fill = false).padding(bottom = 16.dp)) { text() }
+                            Box(Modifier.weight(1f, fill = false).padding(bottom = 16.dp)) { if (low) AllScrolls(null, title, text) else text() }
                         }
                     }
                 }
-                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Under each other when they don't fit beside each other: a long second button became a narrow column of broken words.
+                FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
                     dismissButton?.invoke()
                     confirmButton()
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AllScrolls(icon: (@Composable () -> Unit)?, title: (@Composable () -> Unit)?, text: (@Composable () -> Unit)?) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = if (icon != null) Alignment.CenterHorizontally else Alignment.Start) {
+        icon?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.AccentText, it) }
+        title?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { ProvideTextStyle(MaterialTheme.typography.titleLarge, it) } }
+        // The text can hold a part that scrolls by itself. That needs a limit, and this one is never reached.
+        Box(Modifier.heightIn(max = 4000.dp)) { text?.invoke() }
+    }
+}
+
+/** A sheet is a window of its own, and Material sets the colour of its status bar letters only once: they follow a change between light and dark here. */
+@Composable
+fun SheetBars() {
+    val view = LocalView.current
+    val dark = LocalCtrlColors.current.isDark
+    SideEffect {
+        (view.parent as? DialogWindowProvider)?.window?.let { w ->
+            WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
         }
     }
 }

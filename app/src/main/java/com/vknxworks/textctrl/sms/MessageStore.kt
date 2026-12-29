@@ -526,13 +526,18 @@ class MessageStore(private val context: Context) {
         return n
     }
 
-    suspend fun deleteMessage(message: Message) = withContext(Dispatchers.IO) {
+    /** False when it wasn't there any more. */
+    suspend fun deleteMessage(message: Message): Boolean = withContext(Dispatchers.IO) {
         try {
-            cr.delete(message.uri, null, null)
+            cr.delete(message.uri, null, null) > 0
         } finally {
             forgetOutgoing()
         }
-        Unit
+    }
+
+    /** Takes away what was just saved and didn't go. */
+    fun delete(uri: Uri) {
+        runCatching { cr.delete(uri, null, null) }
     }
 
     // ---------------------------------------------------------------- writing texts
@@ -564,7 +569,7 @@ class MessageStore(private val context: Context) {
         return cr.insert(Telephony.Sms.Inbox.CONTENT_URI, values)
     }
 
-    fun insertOutgoingSms(address: String, body: String, subId: Int, threadId: Long, deliveryReport: Boolean): Uri? {
+    fun insertOutgoingSms(address: String, body: String, subId: Int, threadId: Long, deliveryReport: Boolean, type: Int = Telephony.Sms.MESSAGE_TYPE_OUTBOX): Uri? {
         val now = System.currentTimeMillis()
         val values = ContentValues().apply {
             put(Telephony.Sms.ADDRESS, address)
@@ -573,7 +578,7 @@ class MessageStore(private val context: Context) {
             put(Telephony.Sms.DATE_SENT, now)
             put(Telephony.Sms.READ, 1)
             put(Telephony.Sms.SEEN, 1)
-            put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+            put(Telephony.Sms.TYPE, type)
             put(Telephony.Sms.STATUS, if (deliveryReport) Telephony.Sms.STATUS_PENDING else Telephony.Sms.STATUS_NONE)
             put(Telephony.Sms.SUBSCRIPTION_ID, subId)
             put(Telephony.Sms.THREAD_ID, threadId)

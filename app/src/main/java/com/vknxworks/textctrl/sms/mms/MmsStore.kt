@@ -63,6 +63,8 @@ object MmsStore {
         val target = when (box) {
             Telephony.Mms.MESSAGE_BOX_INBOX -> Telephony.Mms.Inbox.CONTENT_URI
             Telephony.Mms.MESSAGE_BOX_SENT -> Telephony.Mms.Sent.CONTENT_URI
+            // The outbox's own address would make it one that is being sent.
+            MessageStore.MESSAGE_BOX_FAILED -> Telephony.Mms.CONTENT_URI
             else -> Telephony.Mms.Outbox.CONTENT_URI
         }
         val uri = cr.insert(target, values) ?: return null

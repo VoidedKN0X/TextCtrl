@@ -100,6 +100,11 @@ class Messenger(
     private fun sendSms(address: String, text: String, subId: Int, threadId: Long, deliveryReport: Boolean) {
         val uri = store.insertOutgoingSms(address, text, subId, threadId, deliveryReport)
             ?: throw SendException(str(R.string.send_store_failed))
+        transmitSms(uri, address, text, subId, deliveryReport)
+    }
+
+    /** Hands the saved text [uri] to Android. */
+    private fun transmitSms(uri: Uri, address: String, text: String, subId: Int, deliveryReport: Boolean) {
         try {
             val manager = sims.smsManager(subId)
             val parts = manager.divideMessage(text)
@@ -206,11 +211,18 @@ class Messenger(
     }
 
     private fun sendParts(threadId: Long, to: List<String>, parts: List<PduPart>, subId: Int, deliveryReport: Boolean, manager: SmsManager) {
-        val transactionId = "T" + java.lang.Long.toHexString(System.currentTimeMillis()) + java.lang.Long.toHexString(random.nextLong() and 0xFFFFFF)
+        val transactionId = newTransactionId()
+        // Made before it is saved: what can't be made isn't shown as being sent.
         val pdu = PduComposer.sendRequest(transactionId, to, null, parts, deliveryReport)
-        val uri = MmsStore.insert(
+        transmitParts(saveParts(Telephony.Mms.MESSAGE_BOX_OUTBOX, transactionId, threadId, to, parts, subId), pdu, manager)
+    }
+
+    private fun newTransactionId() = "T" + java.lang.Long.toHexString(System.currentTimeMillis()) + java.lang.Long.toHexString(random.nextLong() and 0xFFFFFF)
+
+    private fun saveParts(box: Int, transactionId: String, threadId: Long, to: List<String>, parts: List<PduPart>, subId: Int): Uri =
+        MmsStore.insert(
             context,
-            box = Telephony.Mms.MESSAGE_BOX_OUTBOX,
+            box = box,
             threadId = threadId,
             dateSeconds = System.currentTimeMillis() / 1000,
             read = true,
@@ -221,6 +233,9 @@ class Messenger(
             parts = parts,
             transactionId = transactionId,
         ) ?: throw SendException(str(R.string.send_store_failed))
+
+    /** Hands the saved picture message [uri], written out as [pdu], to Android. */
+    private fun transmitParts(uri: Uri, pdu: ByteArray, manager: SmsManager) {
         val id = ContentUris.parseId(uri)
         try {
             val file = mmsFile("send-$id.pdu")
@@ -298,7 +313,7 @@ class Messenger(
         store.touch()
     }
 
-    /** Sends a message that couldn't be sent again, as a new message, and removes the failed one. */
+    /** Sends a message that couldn't be sent again, as a new message, and removes the failed one (in the order of [sendAgain]). */
     suspend fun retry(message: Message) = withContext(Dispatchers.IO) {
         val s = settings.stored.first()
         val sub = sims.resolve(message.subId)
@@ -306,11 +321,24 @@ class Messenger(
             val to = store.threadAddresses(message.threadId)
             val parts = MmsStore.readParts(context, message.id)
             if (to.isEmpty() || parts.isEmpty()) throw SendException(str(R.string.send_failed))
-            store.deleteMessage(message)
-            sendParts(message.threadId, to, parts, sub, s.deliveryReports, sims.smsManager(sub))
+            val transactionId = newTransactionId()
+            val pdu = PduComposer.sendRequest(transactionId, to, null, parts, s.deliveryReports)
+            val uri = sendAgain(
+                { saveParts(MessageStore.MESSAGE_BOX_FAILED, transactionId, message.threadId, to, parts, sub) },
+                { store.deleteMessage(message) }, store::delete,
+            ) ?: return@withContext
+            store.setMmsBox(uri, Telephony.Mms.MESSAGE_BOX_OUTBOX)
+            transmitParts(uri, pdu, sims.smsManager(sub))
         } else {
-            store.deleteMessage(message)
-            sendSms(message.address, message.body, sub, message.threadId, s.deliveryReports)
+            val uri = sendAgain(
+                {
+                    store.insertOutgoingSms(message.address, message.body, sub, message.threadId, s.deliveryReports, Telephony.Sms.MESSAGE_TYPE_FAILED)
+                        ?: throw SendException(str(R.string.send_store_failed))
+                },
+                { store.deleteMessage(message) }, store::delete,
+            ) ?: return@withContext
+            store.setSmsType(uri, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+            transmitSms(uri, message.address, message.body, sub, s.deliveryReports)
         }
     }
 

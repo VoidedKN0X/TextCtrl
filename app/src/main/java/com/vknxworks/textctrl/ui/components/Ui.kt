@@ -253,6 +253,7 @@ fun <T> ChoiceSheet(
         contentColor = CtrlColors.Text,
         scrimColor = Color.Black.copy(alpha = if (LocalCtrlColors.current.isDark) 0.6f else 0.32f),
     ) {
+        SheetBars()
         SectionLabel(title, Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             // Keyed by position: labels can repeat (two chats with the same name), and values can be null.

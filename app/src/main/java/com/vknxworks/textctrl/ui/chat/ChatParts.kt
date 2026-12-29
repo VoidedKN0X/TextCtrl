@@ -1,5 +1,12 @@
 package com.vknxworks.textctrl.ui.chat
 
+import androidx.compose.material3.TimeInput
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import com.vknxworks.textctrl.ui.components.SheetBars
 import com.vknxworks.textctrl.ui.theme.pulseBackground
 import com.vknxworks.textctrl.ui.components.avatarInk
 import android.telephony.SmsMessage
@@ -723,6 +730,7 @@ fun ScheduleSheet(onPick: (Long) -> Unit, onDismiss: () -> Unit) {
     }
     if (!picking) {
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, shape = CtrlSheetShape, containerColor = CtrlColors.Surface, contentColor = CtrlColors.Text) {
+            SheetBars()
             Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             Text(
                 stringResource(R.string.schedule_body),
@@ -766,7 +774,7 @@ private fun DateTimePicker(onPick: (Long) -> Unit, onDismiss: () -> Unit) {
             colors = DatePickerDefaults.colors(containerColor = CtrlColors.Surface),
             confirmButton = { TextButton(onClick = { date = dateState.selectedDateMillis ?: todayUtc }) { Text(stringResource(R.string.lock_next)) } },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(dateState, colors = DatePickerDefaults.colors(containerColor = CtrlColors.Surface)) }
+        ) { DatePicker(dateState, Modifier.verticalScroll(rememberScrollState()), colors = DatePickerDefaults.colors(containerColor = CtrlColors.Surface)) }
     } else {
         val start = remember { Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1) } }
         val timeState = rememberTimePickerState(
@@ -781,19 +789,18 @@ private fun DateTimePicker(onPick: (Long) -> Unit, onDismiss: () -> Unit) {
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         ) {
             Surface(shape = CtrlDialogShape, color = CtrlColors.Surface, border = BorderStroke(1.dp, CtrlColors.Outline), modifier = Modifier.padding(16.dp)) {
-                Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.schedule_time), style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.size(16.dp))
-                    TimePicker(
-                        timeState,
-                        colors = TimePickerDefaults.colors(
-                            clockDialColor = CtrlColors.Raised,
-                            timeSelectorUnselectedContainerColor = CtrlColors.Raised,
-                            periodSelectorBorderColor = CtrlColors.ControlOutline,
-                        ),
+                    val colors = TimePickerDefaults.colors(
+                        clockDialColor = CtrlColors.Raised,
+                        timeSelectorUnselectedContainerColor = CtrlColors.Raised,
+                        periodSelectorBorderColor = CtrlColors.ControlOutline,
                     )
+                    // A clock doesn't fit a low window (a phone on its side), and a swipe on it turns its hand instead of scrolling.
+                    if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp) TimeInput(timeState, colors = colors) else TimePicker(timeState, colors = colors)
                     if (tooEarly) Text(stringResource(R.string.schedule_past), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
                         TextButton(onClick = {
                             val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = chosenDate }
