@@ -319,7 +319,7 @@ class Messenger(
         val sub = sims.resolve(message.subId)
         if (message.isMms) {
             val to = store.threadAddresses(message.threadId)
-            val parts = MmsStore.readParts(context, message.id, whole = true)
+            val parts = runCatching { MmsStore.readParts(context, message.id) }.getOrElse { throw SendException(str(R.string.send_attachment_unreadable)) }
             if (to.isEmpty() || parts.isEmpty()) throw SendException(str(R.string.send_failed))
             val manager = sims.smsManager(sub)
             val transactionId = newTransactionId()

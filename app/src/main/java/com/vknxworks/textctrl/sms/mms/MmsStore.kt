@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.Telephony
 import com.vknxworks.textctrl.sms.MessageStore
+import java.io.IOException
 
 /** Writes picture messages and their parts into Android's message store. */
 object MmsStore {
@@ -114,10 +115,10 @@ object MmsStore {
     }
 
     /**
-     * The parts of a stored picture message with their bytes. [whole], for sending it again: a part that can't be read is an
-     * error, instead of being left out.
+     * The parts of a stored picture message with their bytes, for sending it again. A part that can't be read is an error:
+     * the message mustn't go without it.
      */
-    fun readParts(context: Context, messageId: Long, whole: Boolean = false): List<PduPart> {
+    fun readParts(context: Context, messageId: Long): List<PduPart> {
         val cr = context.contentResolver
         val out = ArrayList<PduPart>()
         cr.query(
@@ -131,7 +132,7 @@ object MmsStore {
                 if (ct.equals("application/smil", ignoreCase = true)) continue
                 val textual = ct.equals("text/plain", ignoreCase = true)
                 val data = if (textual) c.getString(5).orEmpty().toByteArray(Charsets.UTF_8)
-                else cr.openInputStream(Uri.parse("content://mms/part/$partId"))?.use { it.readBytes() } ?: if (whole) error("Couldn't read attachment") else continue
+                else cr.openInputStream(Uri.parse("content://mms/part/$partId"))?.use { it.readBytes() } ?: throw IOException("part $partId")
                 out += PduPart(
                     contentType = ct,
                     data = data,
