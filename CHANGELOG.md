@@ -4,6 +4,17 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.13 (2026-12-29)
+
+Checked before this release was published, with test copies shrunk like the released one that can't use the network, and without a crash of TextCtrl. No text message left any phone: sending was replaced by a stand-in. On a Samsung Galaxy S9, with a copy that opens without being the SMS app and had no messages: updated from 0.18.12 with the app lock on, the PIN was kept; the lock was turned off and on again, each with a restart. On an Android emulator: a text marked "Not sent" was sent again and TextCtrl ended in the middle: with 0.18.12 the text was gone, now both copies stayed as "Not sent" and nothing went out by itself; a text tapped twice went out once, and one that was refused stayed; the same with a picture message, which 0.18.12 lost as well; a backup with an unsent text and an unsent picture message was restored onto a phone without chats, both came back as "Not sent" and nothing went out; in German at the largest text, the question for a new filter could be read to its end; "Forgot PIN?" in four languages, in normal and the largest text, upright and on its side, showed its last word and whole buttons; the page behind a list followed a change between light and dark. **Not tried:** a real network and a real SIM, a real finger, a phone with full storage, and on the Galaxy S9 everything named here for the emulator only.
+
+### Fixed
+- **A message that is sent again can no longer be lost.** The new copy is saved before the old one goes. When TextCtrl is ended in between, both stay as "Not sent" and neither goes out by itself.
+- Tapping twice sends such a message once.
+- A picture message whose picture can't be read isn't sent without it; TextCtrl says so.
+- A picture message kept as "Not sent" is no longer filed as being sent.
+- With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+
 ## v0.18.12 (2026-12-28)
 
 Checked before this release was published, on a Samsung Galaxy S9, with a test copy shrunk like the released one, made-up messages from made-up numbers, and without a crash of TextCtrl: updating from 0.18.11 with a PIN, with the chats still there. An exported chat and the settings file: written whole, and the same when Android ended TextCtrl behind its file page and the PIN was asked in between; the chat had its number at the top. When a made-up storage app refused to be written, TextCtrl said so and left no file behind, and an older file picked there stayed as it was; your filters left no empty file either. The message backup when Android ended TextCtrl behind the file page: no empty file. **Not tried:** a chat with a name from your contacts, a file that breaks off halfway, a real fingerprint, and a phone that is really full.
