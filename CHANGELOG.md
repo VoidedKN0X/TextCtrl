@@ -9,7 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
-- With the phone on its side, "Send later" scrolls to its last line, so a date and time of your own can be picked there too.
+- With the phone on its side, "Schedule message" scrolls to its last line, so a date and time of your own can be picked there too.
 - With the phone on its side, the search field on Search and on a new chat scrolls away with the list, so there's room for the results and the people.
 - With large text, more of these is shown before it's cut off: names and numbers, the last message in the list of chats, contact cards, search results, and the names on buttons.
 
