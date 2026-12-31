@@ -11,6 +11,7 @@ Not checked on a phone yet.
 ### Fixed
 - With the phone on its side, "Schedule message" scrolls to its last line, so a date and time of your own can be picked there too.
 - With the phone on its side, the search field on Search and on a new chat scrolls away with the list, so there's room for the results and the people.
+- With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
 - With large text, more of these is shown before it's cut off: names and numbers, the last message in the list of chats, contact cards, search results, and the names on buttons.
 
 ## v0.18.13 (2026-12-29)
