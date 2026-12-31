@@ -76,6 +76,7 @@ fun ActionItem(icon: ImageVector, label: String, tint: Color = CtrlColors.Muted,
 @Composable
 fun ActionSheet(title: String?, subtitle: String?, actions: List<SheetAction>, onDismiss: () -> Unit) {
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = CtrlSheetShape,

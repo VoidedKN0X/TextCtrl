@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.textctrl.ui.components.SheetBars
+import com.vknxworks.textctrl.ui.components.panelTop
 import com.vknxworks.textctrl.ui.theme.pulseBackground
 import com.vknxworks.textctrl.ui.components.avatarInk
 import android.telephony.SmsMessage
@@ -732,7 +733,7 @@ fun ScheduleSheet(onPick: (Long) -> Unit, onDismiss: () -> Unit) {
         }
     }
     if (!picking) {
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, shape = CtrlSheetShape, containerColor = CtrlColors.Surface, contentColor = CtrlColors.Text) {
+        androidx.compose.material3.ModalBottomSheet(modifier = panelTop(), onDismissRequest = onDismiss, shape = CtrlSheetShape, containerColor = CtrlColors.Surface, contentColor = CtrlColors.Text) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SheetBars()
                 Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
