@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.chat
+import com.vknxworks.textctrl.ui.components.linesAt
 import kotlinx.coroutines.flow.filterNotNull
 import com.vknxworks.textctrl.data.backup.CHOSEN_READ_MS
 import com.vknxworks.textctrl.data.backup.discard
@@ -556,13 +557,13 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
                     Avatar(title, to.sorted().joinToString(), if (group) null else to.firstOrNull()?.let { people[it]?.photo }, group = group, size = 40.dp)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(title.ifBlank { " " }, style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(title.ifBlank { " " }, style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                         val sub = when {
                             group -> pluralStringResource(R.plurals.people, to.size, to.size)
                             to.size == 1 && people[to[0]]?.name != null -> Contacts.formatNumber(to[0])
                             else -> null
                         }
-                        sub?.let { Text(it, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        sub?.let { Text(it, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) }
                     }
                 }
                 run {

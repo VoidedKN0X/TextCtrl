@@ -1,4 +1,5 @@
 package com.vknxworks.textctrl.ui.settings
+import com.vknxworks.textctrl.ui.components.linesAt
 import android.widget.Toast
 import com.vknxworks.textctrl.data.backup.discard
 import com.vknxworks.textctrl.ui.components.HiddenGate
@@ -455,7 +456,7 @@ fun ScheduledScreen() {
                         Icon(Icons.Outlined.Schedule, null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(names[item.threadId] ?: "…", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(names[item.threadId] ?: "…", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                             Text(
                                 item.text.ifBlank { stringResource(R.string.attachment_picture_message) },
                                 style = MaterialTheme.typography.bodyMedium,

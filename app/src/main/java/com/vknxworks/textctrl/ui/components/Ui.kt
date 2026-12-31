@@ -81,7 +81,7 @@ fun TabTitle(
             title,
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = linesAt(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = Gutter, end = Gutter, top = 10.dp, bottom = 12.dp),
         )

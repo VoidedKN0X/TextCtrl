@@ -730,20 +730,22 @@ fun ScheduleSheet(onPick: (Long) -> Unit, onDismiss: () -> Unit) {
     }
     if (!picking) {
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, shape = CtrlSheetShape, containerColor = CtrlColors.Surface, contentColor = CtrlColors.Text) {
-            SheetBars()
-            Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Text(
-                stringResource(R.string.schedule_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
-            Spacer(Modifier.size(8.dp))
-            options.forEach { t ->
-                ActionItem(Icons.Outlined.Schedule, dayAndTime(context, t, "  ")) { onPick(t) }
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                SheetBars()
+                Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text(
+                    stringResource(R.string.schedule_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
+                Spacer(Modifier.size(8.dp))
+                options.forEach { t ->
+                    ActionItem(Icons.Outlined.Schedule, dayAndTime(context, t, "  ")) { onPick(t) }
+                }
+                ActionItem(Icons.Outlined.Schedule, stringResource(R.string.schedule_pick)) { picking = true }
+                Spacer(Modifier.size(24.dp))
             }
-            ActionItem(Icons.Outlined.Schedule, stringResource(R.string.schedule_pick)) { picking = true }
-            Spacer(Modifier.size(24.dp))
         }
     } else {
         DateTimePicker(onPick = onPick, onDismiss = onDismiss)

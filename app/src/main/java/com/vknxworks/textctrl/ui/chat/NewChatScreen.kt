@@ -1,5 +1,7 @@
 package com.vknxworks.textctrl.ui.chat
 
+import com.vknxworks.textctrl.ui.components.linesAt
+import com.vknxworks.textctrl.ui.components.lowWindow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -107,7 +109,9 @@ fun NewChatScreen(forward: Boolean) {
         if (ok) c.contacts.refresh()
     }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val low = lowWindow()
+    /** For which form of the page the field was given the keyboard: once, and again when the phone is turned. */
+    var focusAt by remember { mutableStateOf<Boolean?>(null) }
 
     // Text and files waiting to be forwarded or shared are dropped when you leave without picking anyone.
     val opening = remember { booleanArrayOf(false) }
@@ -138,45 +142,52 @@ fun NewChatScreen(forward: Boolean) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             ScreenTopBar(stringResource(if (forward) R.string.forward_title else R.string.new_chat))
-            if (picked.isNotEmpty()) {
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    picked.forEach { r ->
-                        InputChip(
-                            selected = true,
-                            onClick = { picked.remove(r) },
-                            label = { Text(r.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            trailingIcon = { Icon(Icons.Filled.CheckCircle, null) },
-                            shape = CtrlChipShape,
-                            colors = InputChipDefaults.inputChipColors(
-                                selectedContainerColor = CtrlColors.Accent,
-                                selectedLabelColor = CtrlColors.OnAccent,
-                                selectedTrailingIconColor = CtrlColors.OnAccent,
-                            ),
-                            border = null,
-                        )
+            // On a phone on its side it scrolls away with the list.
+            val head: @Composable () -> Unit = {
+                if (picked.isNotEmpty()) {
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        picked.forEach { r ->
+                            InputChip(
+                                selected = true,
+                                onClick = { picked.remove(r) },
+                                label = { Text(r.name, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) },
+                                trailingIcon = { Icon(Icons.Filled.CheckCircle, null) },
+                                shape = CtrlChipShape,
+                                colors = InputChipDefaults.inputChipColors(
+                                    selectedContainerColor = CtrlColors.Accent,
+                                    selectedLabelColor = CtrlColors.OnAccent,
+                                    selectedTrailingIconColor = CtrlColors.OnAccent,
+                                ),
+                                border = null,
+                            )
+                        }
                     }
                 }
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp).focusRequester(focus),
+                    placeholder = { Text(stringResource(R.string.new_chat_hint)) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
+                    singleLine = true,
+                    shape = CtrlFieldShape,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = {
+                        if (typedIsNumber) {
+                            if (picked.isEmpty()) open(listOf(typed)) else toggle(Recipient(Contacts.formatNumber(typed), typed))
+                        } else if (picked.isNotEmpty()) open(picked.map { it.number })
+                    }),
+                    colors = ctrlFieldColors(),
+                )
+                // Here, where the field is: in a list it isn't there yet when the page starts.
+                LaunchedEffect(Unit) { if (focusAt != low) { focusAt = low; runCatching { focus.requestFocus() } } }
             }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp).focusRequester(focus),
-                placeholder = { Text(stringResource(R.string.new_chat_hint)) },
-                leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
-                singleLine = true,
-                shape = CtrlFieldShape,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = {
-                    if (typedIsNumber) {
-                        if (picked.isEmpty()) open(listOf(typed)) else toggle(Recipient(Contacts.formatNumber(typed), typed))
-                    } else if (picked.isNotEmpty()) open(picked.map { it.number })
-                }),
-                colors = ctrlFieldColors(),
-            )
+            if (!low) head()
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+                if (low) item(key = "head") { Column { head() } }
                 if (typedIsNumber) {
                     item(key = "typed") {
                         PersonRow(
@@ -268,8 +279,8 @@ private fun PersonRow(
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            detail?.let { Text(it, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Text(name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
+            detail?.let { Text(it, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) }
         }
         IconButton(onClick = onGroup) {
             if (selected) Icon(Icons.Filled.CheckCircle, stringResource(R.string.new_chat_remove_from_group), tint = CtrlColors.AccentText)

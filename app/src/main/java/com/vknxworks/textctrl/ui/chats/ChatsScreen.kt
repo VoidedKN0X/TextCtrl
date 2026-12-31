@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.chats
 
+import com.vknxworks.textctrl.ui.components.linesAt
 import com.vknxworks.textctrl.ui.components.HiddenGate
 import com.vknxworks.textctrl.ui.components.UnreadableNotice
 import com.vknxworks.textctrl.ui.theme.pulseBackground
@@ -755,7 +756,7 @@ private fun ChatRow(
                         item.title,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1,
+                        maxLines = linesAt(1),
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -777,7 +778,7 @@ private fun ChatRow(
                     shortTime(context, conv.date).uppercase(),
                     style = CtrlType.Status,
                     color = if (unread) CtrlColors.AccentText else CtrlColors.Inactive,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(2.dp))

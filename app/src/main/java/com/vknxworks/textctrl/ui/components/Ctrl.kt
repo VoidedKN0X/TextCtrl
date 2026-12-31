@@ -123,7 +123,7 @@ val CtrlSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 /** Mono, upper-case section header in the muted colour. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** "TEXT/CTRL", with the slash in the accent colour. */
@@ -237,7 +237,7 @@ fun CtrlSubTopBar(
             title,
             style = MaterialTheme.typography.titleLarge,
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = linesAt(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -277,9 +277,9 @@ fun CtrlHeroCard(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = CtrlType.Label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = CtrlType.Label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
             if (trailingLabel != null) {
-                Text(trailingLabel, style = CtrlType.Status.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(trailingLabel, style = CtrlType.Status.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
             }
         }
         Text(
@@ -365,7 +365,7 @@ fun CtrlButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleSmall.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleSmall.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -391,7 +391,7 @@ fun CtrlSecondaryButton(
             Icon(icon, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -608,4 +608,18 @@ fun CtrlBottomBar(
             }
         }
     }
+}
+
+/** True with large text, where things that stand beside each other get too narrow. */
+@Composable
+fun largeText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+
+/** How many lines a text may take: [normal], and more with large text, where one line shows only its beginning. */
+@Composable
+fun linesAt(normal: Int): Int = if (largeText()) normal + 2 else normal
+
+/** True in a low window (a phone on its side), where a head that stays above a list leaves the list no room. */
+@Composable
+fun lowWindow(): Boolean = with(androidx.compose.ui.platform.LocalDensity.current) {
+    androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() < 480.dp
 }

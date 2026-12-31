@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.settings
 
+import com.vknxworks.textctrl.ui.components.linesAt
 import com.vknxworks.textctrl.ui.nav.rememberEditorPage
 import androidx.compose.runtime.MutableState
 import android.net.Uri
@@ -151,7 +152,7 @@ fun StarredScreen() {
                                 row.chat.ifBlank { "…" },
                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                                 color = CtrlColors.Text,
-                                maxLines = 1,
+                                maxLines = linesAt(1),
                                 overflow = TextOverflow.Ellipsis,
                             )
                             val body = m.body.ifBlank { stringResource(R.string.attachment_picture_message) }

@@ -1,5 +1,6 @@
 package com.vknxworks.textctrl.ui.chat
 
+import com.vknxworks.textctrl.ui.components.linesAt
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -97,11 +98,11 @@ fun ContactCardBubble(
                             Text(card.name, style = MaterialTheme.typography.titleSmall, color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             val sub = listOfNotNull(card.title, card.organization).joinToString(" · ").ifBlank { null }
                                 ?: stringResource(R.string.attachment_contact)
-                            Text(sub, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(sub, style = CtrlType.Meta, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                         }
                     }
                     val lines = card.phones.map { Contacts.formatNumber(it.value) } + card.emails.map { it.value }
-                    lines.take(4).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    lines.take(4).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) }
                     if (lines.size > 4) {
                         Text(pluralStringResource(R.plurals.vcard_more, lines.size - 4, lines.size - 4), style = CtrlType.Meta, color = CtrlColors.Muted)
                     }

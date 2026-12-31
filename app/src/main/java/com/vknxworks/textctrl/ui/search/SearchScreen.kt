@@ -1,5 +1,7 @@
 package com.vknxworks.textctrl.ui.search
 
+import com.vknxworks.textctrl.ui.components.linesAt
+import com.vknxworks.textctrl.ui.components.lowWindow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.OutlinedTextField
@@ -116,7 +118,8 @@ private fun SearchContent() {
         }.getOrDefault(emptyList())
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    // On a phone on its side it scrolls away with the results.
+    val head: @Composable () -> Unit = {
         TabTitle(stringResource(R.string.tab_search))
         OutlinedTextField(
             value = query,
@@ -144,20 +147,25 @@ private fun SearchContent() {
                 trailingIcon = if (personThread != null) { { Icon(Icons.Filled.Close, stringResource(R.string.clear), Modifier.size(18.dp)) } } else null,
             )
         }
-        val list = results?.filter { personThread == null || it.hit.threadId == personThread }
-        when {
-            list == null -> MessageView(
-                Icons.Outlined.Search,
-                stringResource(R.string.search_start),
-                stringResource(R.string.search_start_body),
-            )
-            list.isEmpty() -> MessageView(
-                Icons.Outlined.SearchOff,
-                stringResource(R.string.search_none),
-                stringResource(R.string.search_none_body),
-            )
-            else -> LazyColumn(Modifier.fillMaxSize(), state = androidx.compose.foundation.lazy.rememberLazyListState().also { com.vknxworks.textctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.textctrl.ui.nav.SearchRoute, it) }, contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp + LocalBottomClearance.current)) {
-                itemsIndexed(list, key = { _, row -> row.hit.messageKey }) { index, f ->
+    }
+    val low = lowWindow()
+    val list = results?.filter { personThread == null || it.hit.threadId == personThread }
+    val message: (@Composable () -> Unit)? = when {
+        list == null -> ({ MessageView(Icons.Outlined.Search, stringResource(R.string.search_start), stringResource(R.string.search_start_body)) })
+        list.isEmpty() -> ({ MessageView(Icons.Outlined.SearchOff, stringResource(R.string.search_none), stringResource(R.string.search_none_body)) })
+        else -> null
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        if (!low) head()
+        if (!low && message != null) message()
+        else {
+            val state = androidx.compose.foundation.lazy.rememberLazyListState()
+            com.vknxworks.textctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.textctrl.ui.nav.SearchRoute, state)
+            LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(top = if (low) 0.dp else 4.dp, bottom = 24.dp + LocalBottomClearance.current)) {
+                // One item for the head, also while there is only a message: the field keeps the keyboard while you type.
+                if (low) item(key = "head") { Column { head() } }
+                if (message != null) item(key = "message") { message() }
+                else if (list != null) itemsIndexed(list, key = { _, row -> row.hit.messageKey }) { index, f ->
                     val hit = f.hit
                     Row(
                         Modifier
@@ -174,7 +182,7 @@ private fun SearchContent() {
                                 Text(
                                     if (hit.incoming) f.name else stringResource(R.string.search_you_to, f.name),
                                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                    maxLines = 1,
+                                    maxLines = linesAt(1),
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f),
                                 )
