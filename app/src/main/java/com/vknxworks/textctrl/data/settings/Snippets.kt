@@ -81,10 +81,6 @@ class SnippetStore(context: Context) {
     private val _unreadable = MutableStateFlow(false)
     val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
-    init {
-        Thread({ load() }, "snippets").start()
-    }
-
     @Synchronized
     private fun load() {
         val before = _state.value
@@ -110,6 +106,10 @@ class SnippetStore(context: Context) {
 
     /** The signature, or "" while it isn't read yet. */
     val signature: String get() = _state.value?.signature.orEmpty()
+
+    init {
+        Thread({ load() }, "snippets").start()
+    }
 
     /**
      * Saves [next]. Slow (the secure hardware): never on the main thread. False when it couldn't be saved:

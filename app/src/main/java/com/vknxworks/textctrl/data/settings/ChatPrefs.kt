@@ -114,14 +114,6 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
             return _hiddenUnreadable.asStateFlow()
         }
 
-    init {
-        if (prefs.unreadable || prefs.all.keys.any { it.startsWith(K_HIDDEN) }) {
-            Thread({ runCatching { ensureHidden() } }, "hidden-chats").start()
-        } else {
-            hiddenLoaded = true
-        }
-    }
-
     private fun ensureHidden() {
         if (hiddenLoaded) return
         synchronized(hiddenLock) {
@@ -430,6 +422,14 @@ class ChatPrefs(context: Context, private val vault: LockVault) {
     }
 
     private val heldDrafts = HeldDrafts()
+
+    init {
+        if (prefs.unreadable || prefs.all.keys.any { it.startsWith(K_HIDDEN) }) {
+            Thread({ runCatching { ensureHidden() } }, "hidden-chats").start()
+        } else {
+            hiddenLoaded = true
+        }
+    }
 
     /** The draft for [threadId], or "" (also while locked, or when it can't be opened right now). */
     fun draft(threadId: Long): String = heldDrafts.read(threadId) ?: draftBox.read(threadId)
