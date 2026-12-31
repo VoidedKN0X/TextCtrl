@@ -149,6 +149,7 @@ import com.vknxworks.textctrl.ui.components.copySensitive
 import com.vknxworks.textctrl.ui.components.fullTime
 import com.vknxworks.textctrl.ui.components.openAttachment
 import com.vknxworks.textctrl.ui.components.runTask
+import com.vknxworks.textctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.textctrl.ui.components.saveToPhone
 import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.nav.HiddenRoute
@@ -550,6 +551,8 @@ fun ChatScreen(threadId: Long, highlight: String?, onBack: (() -> Unit)? = null)
                 onNewer = { if (matches.isNotEmpty()) matchIndex = (matchIndex - 1).coerceAtLeast(0) },
                 onClose = { searching = false; query = "" },
             )
+            // The menus and questions it opens stand outside it: nothing goes away with it.
+            keyboardOnItsSide() -> Spacer(Modifier.statusBarsPadding())
             else -> CtrlBar {
                 CtrlBackButton(close)
                 Spacer(Modifier.width(12.dp))

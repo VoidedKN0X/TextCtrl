@@ -65,6 +65,7 @@ import com.vknxworks.textctrl.ui.components.ChoiceSheet
 import com.vknxworks.textctrl.ui.components.LocalBottomClearance
 import com.vknxworks.textctrl.ui.components.MessageView
 import com.vknxworks.textctrl.ui.components.TabTitle
+import com.vknxworks.textctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.textctrl.ui.components.shortTime
 import com.vknxworks.textctrl.ui.nav.LocalNavigator
 import com.vknxworks.textctrl.ui.theme.Gutter
@@ -120,7 +121,7 @@ private fun SearchContent() {
 
     // On a phone on its side it scrolls away with the results.
     val head: @Composable () -> Unit = {
-        TabTitle(stringResource(R.string.tab_search))
+        if (!keyboardOnItsSide()) TabTitle(stringResource(R.string.tab_search))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -74,6 +75,7 @@ import com.vknxworks.textctrl.container
 import com.vknxworks.textctrl.sms.ContactPhone
 import com.vknxworks.textctrl.sms.Contacts
 import com.vknxworks.textctrl.ui.components.Avatar
+import com.vknxworks.textctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.textctrl.ui.components.ScreenTopBar
 import com.vknxworks.textctrl.ui.lock.AppLock
 import com.vknxworks.textctrl.ui.nav.LocalNavigator
@@ -141,7 +143,8 @@ fun NewChatScreen(forward: Boolean) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ScreenTopBar(stringResource(if (forward) R.string.forward_title else R.string.new_chat))
+            if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding())
+            else ScreenTopBar(stringResource(if (forward) R.string.forward_title else R.string.new_chat))
             // On a phone on its side it scrolls away with the list.
             val head: @Composable () -> Unit = {
                 if (picked.isNotEmpty()) {

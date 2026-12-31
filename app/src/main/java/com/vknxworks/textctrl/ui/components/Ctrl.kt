@@ -164,6 +164,7 @@ fun CtrlSquareButton(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     enabled: Boolean = true,
+    marked: Boolean = false,
 ) {
     Box(
         modifier
@@ -174,7 +175,7 @@ fun CtrlSquareButton(
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription, Modifier.size(20.dp), tint = if (enabled) CtrlColors.Text else CtrlColors.Inactive)
+        Icon(icon, contentDescription, Modifier.size(20.dp), tint = if (!enabled) CtrlColors.Inactive else if (marked) CtrlColors.AccentText else CtrlColors.Text)
     }
 }
 

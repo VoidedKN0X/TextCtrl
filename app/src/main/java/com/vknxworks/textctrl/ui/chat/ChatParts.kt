@@ -112,6 +112,7 @@ import com.vknxworks.textctrl.ui.components.fileSize
 import com.vknxworks.textctrl.ui.components.fullTime
 import com.vknxworks.textctrl.ui.components.linkify
 import com.vknxworks.textctrl.ui.components.sameDay
+import com.vknxworks.textctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.textctrl.ui.components.shortTime
 import java.util.Calendar
 import java.util.TimeZone
@@ -583,7 +584,9 @@ fun Composer(
     val cs = MaterialTheme.colorScheme
     val canSend = enabled && (text.isNotBlank() || attachments.isNotEmpty())
     Column(Modifier.fillMaxWidth().pulseBackground().topDivider(0.dp).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp)) {
-        if (attachments.isNotEmpty()) {
+        // No room for the pictures next to the keyboard on a phone on its side: the "+" is coloured while something is attached.
+        val low = keyboardOnItsSide()
+        if (attachments.isNotEmpty() && !low) {
             LazyRow(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -615,7 +618,7 @@ fun Composer(
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Box(Modifier.padding(bottom = 4.dp)) {
-                CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.attach), onClick = onAttach, size = 48.dp, enabled = enabled)
+                CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.attach), onClick = onAttach, size = 48.dp, enabled = enabled, marked = low && attachments.isNotEmpty())
             }
             Spacer(Modifier.width(8.dp))
             OutlinedTextField(
