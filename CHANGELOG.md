@@ -4,6 +4,15 @@ What changed in each TextCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.18.14 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- With the phone on its side, "Send later" scrolls to its last line, so a date and time of your own can be picked there too.
+- With the phone on its side, the search field on Search and on a new chat scrolls away with the list, so there's room for the results and the people.
+- With large text, more of these is shown before it's cut off: names and numbers, the last message in the list of chats, contact cards, search results, and the names on buttons.
+
 ## v0.18.13 (2026-12-29)
 
 Checked before this release was published, with test copies shrunk like the released one that can't use the network, and without a crash of TextCtrl. No text message left any phone: sending was replaced by a stand-in. On a Samsung Galaxy S9, with a copy that opens without being the SMS app and had no messages: updated from 0.18.12 with the app lock on, the PIN was kept; the lock was turned off and on again, each with a restart. On an Android emulator: a text marked "Not sent" was sent again and TextCtrl ended in the middle: with 0.18.12 the text was gone, now both copies stayed as "Not sent" and nothing went out by itself; a text tapped twice went out once, and one that was refused stayed; the same with a picture message, which 0.18.12 lost as well; a backup with an unsent text and an unsent picture message was restored onto a phone without chats, both came back as "Not sent" and nothing went out; in German at the largest text, the question for a new filter could be read to its end; "Forgot PIN?" in four languages, in normal and the largest text, upright and on its side, showed its last word and whole buttons; the page behind a list followed a change between light and dark. **Not tried:** a real network and a real SIM, a real finger, a phone with full storage, and on the Galaxy S9 everything named here for the emulator only.
