@@ -4,6 +4,9 @@ import android.widget.Toast
 import com.vknxworks.textctrl.data.backup.discard
 import com.vknxworks.textctrl.ui.components.HiddenGate
 import com.vknxworks.textctrl.ui.components.UnreadableNotice
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -554,39 +557,42 @@ fun BackupScreen() {
                     onClick = if (running || !c.isDefaultSmsApp) null else ({ c.backup.reset(); asking = BackupAction.RESTORE }),
                 )
             }
+            // here, under its rows: below the other groups it was out of sight, also "Wrong password"
+            Outcome(state.takeIf { it != BackupState.Idle }?.javaClass) {
+                when (val s = state) {
+                    is BackupState.Running -> Column(Modifier.fillMaxWidth().padding(horizontal = Gutter + 4.dp, vertical = 12.dp)) {
+                        Text(
+                            stringResource(if (s.restoring) R.string.backup_restoring else R.string.backup_running, s.done),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                            color = CtrlColors.Accent,
+                            trackColor = CtrlColors.Track,
+                            gapSize = 0.dp,
+                            strokeCap = StrokeCap.Butt,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.backup_keep_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    is BackupState.Done -> Text(
+                        if (s.restoring) stringResource(R.string.backup_restored, s.count, s.skipped) else stringResource(R.string.backup_done, s.count),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
+                    )
+                    is BackupState.Failed -> Text(
+                        s.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
+                    )
+                    BackupState.Idle -> Unit
+                }
+            }
             XmlSection(running)
             SettingsFileSection()
-            when (val s = state) {
-                is BackupState.Running -> Column(Modifier.fillMaxWidth().padding(horizontal = Gutter + 4.dp, vertical = 12.dp)) {
-                    Text(
-                        stringResource(if (s.restoring) R.string.backup_restoring else R.string.backup_running, s.done),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                        color = CtrlColors.Accent,
-                        trackColor = CtrlColors.Track,
-                        gapSize = 0.dp,
-                        strokeCap = StrokeCap.Butt,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.backup_keep_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                is BackupState.Done -> Text(
-                    if (s.restoring) stringResource(R.string.backup_restored, s.count, s.skipped) else stringResource(R.string.backup_done, s.count),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
-                )
-                is BackupState.Failed -> Text(
-                    s.message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
-                )
-                BackupState.Idle -> Unit
-            }
         }
     }
 
@@ -674,6 +680,18 @@ private fun PasswordDialog(confirmTwice: Boolean, onDismiss: () -> Unit, onDone:
 
 // ======================================================================== SMS Backup & Restore files
 
+/** How a backup or an import goes and how it ended; the page scrolls to it when that changes ([now]; null: nothing to show). */
+@Composable
+private fun Outcome(now: Any?, content: @Composable () -> Unit) {
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(now) {
+        if (now == null) return@LaunchedEffect
+        withFrameNanos {}   // it has its place on the page only after the next frame
+        place.bringIntoView()
+    }
+    Column(Modifier.bringIntoViewRequester(place)) { content() }
+}
+
 /**
  * Import and export in SMS Backup & Restore's XML format, to move messages between TextCtrl and other
  * SMS apps. Not encrypted: that's the format other apps read.
@@ -720,52 +738,54 @@ private fun XmlSection(backupRunning: Boolean) {
             onClick = if (busy) null else ({ c.xmlTransfer.reset(); confirmExport = true }),
         )
     }
-    when (val s = state) {
-        is XmlState.Running -> Column(Modifier.fillMaxWidth().padding(horizontal = Gutter + 4.dp, vertical = 12.dp)) {
-            Text(
-                if (s.total > 0) stringResource(if (s.importing) R.string.xml_importing_of else R.string.xml_exporting_of, s.done, s.total)
-                else stringResource(if (s.importing) R.string.xml_importing else R.string.xml_exporting, s.done),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(Modifier.height(8.dp))
-            val modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-            if (s.total > 0) {
-                LinearProgressIndicator(
-                    progress = { (s.done.toFloat() / s.total).coerceIn(0f, 1f) },
-                    modifier = modifier,
-                    color = CtrlColors.Accent,
-                    trackColor = CtrlColors.Track,
-                    gapSize = 0.dp,
-                    strokeCap = StrokeCap.Butt,
-                    drawStopIndicator = {},
+    Outcome(state.takeIf { it != XmlState.Idle }?.javaClass) {
+        when (val s = state) {
+            is XmlState.Running -> Column(Modifier.fillMaxWidth().padding(horizontal = Gutter + 4.dp, vertical = 12.dp)) {
+                Text(
+                    if (s.total > 0) stringResource(if (s.importing) R.string.xml_importing_of else R.string.xml_exporting_of, s.done, s.total)
+                    else stringResource(if (s.importing) R.string.xml_importing else R.string.xml_exporting, s.done),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-            } else {
-                LinearProgressIndicator(modifier, color = CtrlColors.Accent, trackColor = CtrlColors.Track, gapSize = 0.dp, strokeCap = StrokeCap.Butt)
+                Spacer(Modifier.height(8.dp))
+                val modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                if (s.total > 0) {
+                    LinearProgressIndicator(
+                        progress = { (s.done.toFloat() / s.total).coerceIn(0f, 1f) },
+                        modifier = modifier,
+                        color = CtrlColors.Accent,
+                        trackColor = CtrlColors.Track,
+                        gapSize = 0.dp,
+                        strokeCap = StrokeCap.Butt,
+                        drawStopIndicator = {},
+                    )
+                } else {
+                    LinearProgressIndicator(modifier, color = CtrlColors.Accent, trackColor = CtrlColors.Track, gapSize = 0.dp, strokeCap = StrokeCap.Butt)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.backup_keep_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.backup_keep_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            is XmlState.Done -> Text(
+                if (s.importing) {
+                    listOfNotNull(
+                        stringResource(R.string.xml_imported, s.sms, s.mms),
+                        if (s.skipped > 0) pluralStringResource(R.plurals.xml_skipped, s.skipped, s.skipped) else null,
+                        if (s.failed > 0) pluralStringResource(R.plurals.xml_failed_count, s.failed, s.failed) else null,
+                    ).joinToString(" ")
+                } else {
+                    stringResource(R.string.xml_exported, s.sms, s.mms)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
+            )
+            is XmlState.Failed -> Text(
+                s.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
+            )
+            XmlState.Idle -> Unit
         }
-        is XmlState.Done -> Text(
-            if (s.importing) {
-                listOfNotNull(
-                    stringResource(R.string.xml_imported, s.sms, s.mms),
-                    if (s.skipped > 0) pluralStringResource(R.plurals.xml_skipped, s.skipped, s.skipped) else null,
-                    if (s.failed > 0) pluralStringResource(R.plurals.xml_failed_count, s.failed, s.failed) else null,
-                ).joinToString(" ")
-            } else {
-                stringResource(R.string.xml_exported, s.sms, s.mms)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
-        )
-        is XmlState.Failed -> Text(
-            s.message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(horizontal = Gutter + 4.dp, vertical = 12.dp),
-        )
-        XmlState.Idle -> Unit
     }
 
     if (confirmExport) {
