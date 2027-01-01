@@ -15,6 +15,7 @@ Not checked on a phone yet.
 - With the phone on its side and the keyboard open, a chat's title makes room for the message field, and the titles of Search and of a new chat for their search fields. Pictures you attached aren't shown then; the "+" is coloured instead.
 - A panel from the bottom that is almost as tall as the screen could stick, with the phone on its side and large text: no tap and no Back closed it. It keeps a fixed distance from the top now. This was seen in two other apps of this series that have the same kind of panel, not in TextCtrl.
 - With large text, more of these is shown before it's cut off: names and numbers, the last message in the list of chats, contact cards, search results, and the names on buttons.
+- In light mode, a switch that is on is easier to see: a darker colour behind its white knob.
 
 ## v0.18.13 (2026-12-29)
 
