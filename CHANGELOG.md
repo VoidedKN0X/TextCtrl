@@ -14,6 +14,7 @@ Not checked on a phone yet.
 - With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
 - With the phone on its side and the keyboard open, a chat's title makes room for the message field, and the titles of Search and of a new chat for their search fields. Pictures you attached aren't shown then; the "+" is coloured instead.
 - A panel from the bottom that is almost as tall as the screen could stick, with the phone on its side and large text: no tap and no Back closed it. It keeps a fixed distance from the top now. This was seen in two other apps of this series that have the same kind of panel, not in TextCtrl.
+- **You can see how a backup ended.** What TextCtrl says about it, also "Wrong password" and that a restore didn't work, stood at the very end of the page, out of sight on most phones. It's right below "Back up now" and "Restore a backup" now, and the page scrolls to it.
 - With large text, more of these is shown before it's cut off: names and numbers, the last message in the list of chats, contact cards, search results, and the names on buttons.
 - In light mode, a switch that is on is easier to see: a darker colour behind its white knob.
 
