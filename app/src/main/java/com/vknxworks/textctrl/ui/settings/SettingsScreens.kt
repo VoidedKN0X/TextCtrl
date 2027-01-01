@@ -73,6 +73,7 @@ import com.vknxworks.textctrl.data.settings.AppSettings
 import com.vknxworks.textctrl.data.settings.LockTimeout
 import com.vknxworks.textctrl.data.settings.NotificationContent
 import com.vknxworks.textctrl.sms.Contacts
+import com.vknxworks.textctrl.ui.components.linesAt
 import com.vknxworks.textctrl.ui.components.ConfirmDialog
 import com.vknxworks.textctrl.ui.components.CtrlButton
 import com.vknxworks.textctrl.ui.components.CtrlSquareButton
@@ -174,7 +175,7 @@ fun YouScreen() {
                         number ?: stringResource(if (c.isDefaultSmsApp) R.string.you_is_default else R.string.you_not_default),
                         style = CtrlType.Meta,
                         color = if (c.isDefaultSmsApp) CtrlColors.Muted else CtrlColors.Error,
-                        maxLines = 2,
+                        maxLines = linesAt(2),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
